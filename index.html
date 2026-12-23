@@ -3899,18 +3899,37 @@ function $(id){return document.getElementById(id);}
 var festIcon='';
 
 var FALL={christmas:['\u2744\uFE0F','\uD83C\uDF84','\uD83C\uDF81'],newyear:['\uD83C\uDF86','\u2728','\uD83C\uDF89'],pongal:['\uD83C\uDF3E','\u2600\uFE0F','\uD83C\uDF3C'],republic:['\uD83C\uDDEE\uD83C\uDDF3','\u2728'],independence:['\uD83C\uDDEE\uD83C\uDDF3','\u2728'],diwali:['\uD83E\uDE94','\u2728','\uD83C\uDF87'],custom:['\uD83C\uDF89','\u2728']};
+var KEYS='<style>@keyframes festfall{from{transform:translateY(-10vh) rotate(0)}50%{margin-left:var(--sway)}to{transform:translateY(110vh) rotate(var(--spin))}}'+
+'@keyframes festrise{from{transform:translateY(110vh)}50%{margin-left:var(--sway)}to{transform:translateY(-10vh)}}'+
+'@keyframes festtwinkle{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:.9;transform:scale(1.2)}}'+
+'@keyframes festburst{0%{opacity:0;transform:scale(.2)}30%{opacity:1}100%{opacity:0;transform:scale(2.6)}}'+
+'@keyframes festmini{from{top:-15%;transform:rotate(0)}50%{margin-left:var(--sway)}to{top:105%;transform:rotate(var(--spin))}}</style>';
+/* one emoji = one item, even flags */
+function fallList(f){
+var x=String(f.fallItems||'').replace(/[<>&]/g,'').trim();
+if(!x)return FALL[f.type];
+var a=window.Intl&&Intl.Segmenter?Array.from(new Intl.Segmenter().segment(x),function(s){return s.segment;}):x.split(/\s+/);
+return a.filter(function(c){return c.trim();});
+}
+function pieces(f,mini){
+var list=fallList(f),st=f.style||'fall',still=st==='twinkle'||st==='burst';
+var n=Number(f.fallCount)||18,k={slow:1.6,normal:1,fast:0.55}[f.fallSpeed]||1,z={verysmall:0.45,small:0.7,medium:1,large:1.7}[f.fallSize]||1;
+if(mini)n=Math.round(n/2);
+var out='';
+for(var i=0;i<n;i++){
+var dur=(still?2+Math.random()*3:7+Math.random()*7)*k*(mini?0.6:1);
+var name=mini&&!still?'festmini':'fest'+st;
+out+='<span style="position:absolute;top:'+(still?Math.random()*85:0)+'%;left:'+(i*(95/n)+Math.random()*3)+'%;font-size:'+((12+Math.random()*12)*z)+'px;opacity:.75;--spin:'+(f.fallSpin===false?0:360)+'deg;--sway:'+(f.fallSway?(i%2?30:-30):0)+'px;animation:'+name+' '+dur+'s linear -'+(Math.random()*dur)+'s infinite'+(mini&&st==='rise'?' reverse':'')+'">'+list[i%list.length]+'</span>';
+}
+return out;
+}
 function animate(f){
 var old=$('festFall');if(old)old.remove();
 if(!f||!f.active||!f.anim||!FALL[f.type])return;
 if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
 var box=document.createElement('div');box.id='festFall';box.setAttribute('aria-hidden','true');
 box.style.cssText='position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:9999';
-var css='<style>@keyframes festfall{from{transform:translateY(-10vh) rotate(0)}to{transform:translateY(110vh) rotate(360deg)}}'+
-'@keyframes festrise{from{transform:translateY(110vh)}50%{margin-left:24px}to{transform:translateY(-10vh)}}'+
-'@keyframes festtwinkle{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:.9;transform:scale(1.2)}}'+
-'@keyframes festburst{0%{opacity:0;transform:scale(.2)}30%{opacity:1}100%{opacity:0;transform:scale(2.6)}}</style>';
-var st=f.style||'fall',still=st==='twinkle'||st==='burst';
-for(var i=0;i<18;i++){var list=FALL[f.type];var dur=still?2+Math.random()*3:7+Math.random()*7;css+='<span style="position:absolute;top:'+(still?Math.random()*90:0)+'%;left:'+(i*5.3+Math.random()*3)+'%;font-size:'+(12+Math.random()*12)+'px;opacity:.75;animation:fest'+st+' '+dur+'s linear -'+(Math.random()*dur)+'s infinite">'+list[i%list.length]+'</span>';}
+var css=KEYS+pieces(f);
 box.innerHTML=css;document.body.appendChild(box);
 /* show only on the screens that are switched on */
 var tick=function(){if(!box.isConnected)return;var onLogin=!$('loginScreen').classList.contains('hidden');box.style.display=(onLogin?f.login:f.app)?'':'none';setTimeout(tick,700);};tick();
@@ -3922,7 +3941,7 @@ var old=$('festStyle');if(old)old.remove();
 document.querySelectorAll('.fest-banner').forEach(function(e){e.remove();});
 var logo=document.querySelector('#loginScreen .login-logo');if(logo)logo.innerHTML=brandLogoHtml_(BRAND);
 if(!f||!f.active||!SET[f.type])return;
-var t=SET[f.type],c1=f.color1&&f.type==='custom'?f.color1:t[0],c2=f.color2&&f.type==='custom'?f.color2:t[1];
+var t=SET[f.type],c1=t[0],c2=t[1];
 /* c1 = main colour, c2 = accent. Style: festive curve */
 var css='';
 if(f.login)css+='#loginScreen.login-wrap{background:#f6f7fb!important}'+
@@ -3981,27 +4000,56 @@ box.innerHTML='<h2>&#127881; Festival Mode</h2><p class="muted">Changes the icon
 '<label>Festival</label><select id="fsType"><option value="off">Off</option><option value="christmas">Christmas</option><option value="newyear">New Year</option><option value="pongal">Pongal</option><option value="republic">Republic Day</option><option value="independence">Independence Day</option><option value="diwali">Diwali</option><option value="custom">Custom</option></select>'+
 '<label>Greeting (optional)</label><input id="fsText" maxlength="80">'+
 '<div class="form-grid"><div><label>From (optional)</label><input type="date" id="fsFrom"></div><div><label>To (optional)</label><input type="date" id="fsTo"></div>'+
-'<div><label>Colour 1 (Custom only)</label><input type="color" id="fsC1" value="#0f2c5c"></div><div><label>Colour 2 (Custom only)</label><input type="color" id="fsC2" value="#1764c0"></div></div>'+
+'</div>'+
 '<label class="tg-row"><span>Login page</span><input type="checkbox" id="fsLogin" class="sw-in" checked></label>'+
 '<label class="tg-row"><span>Screen after login</span><input type="checkbox" id="fsApp" class="sw-in" checked></label>'+
 '<label class="tg-row"><span>Change app icon inside the app</span><input type="checkbox" id="fsIcon" class="sw-in" checked></label>'+
 '<label class="tg-row"><span>Live animation</span><input type="checkbox" id="fsAnim" class="sw-in" checked></label>'+
 '<label>App icon for phone and desktop</label><select id="fsHome"><option value="keep">No change</option><option value="normal">Plain</option><option value="christmas">Christmas</option><option value="newyear">New Year</option><option value="pongal">Pongal</option><option value="republic">Republic Day</option><option value="independence">Independence Day</option><option value="diwali">Diwali</option><option value="custom">My uploaded picture</option></select>'+
 '<label>Upload phone icon (square picture)</label><input type="file" id="fsHomeFile" accept="image/png,image/jpeg">'+
+'<div style="display:flex;flex-direction:column;align-items:center;gap:6px;margin:10px 0"><div id="fsHomePrev" style="width:72px;height:72px;border-radius:18px;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:40px;color:#fff;background:#1764c0"></div><div id="fsHomeName" style="font-size:12px;font-weight:600"></div><div id="fsHomeInfo" class="hint"></div></div>'+
 '<p class="muted">Tap Save festival. It changes only when you choose here, and takes some time.</p>'+
 '<label>Animation style</label><select id="fsStyle"><option value="fall">Falling</option><option value="rise">Floating up</option><option value="twinkle">Twinkle</option><option value="burst">Burst</option></select>'+
+'<label>What falls (leave empty for festival emojis)</label><input id="fsItems" maxlength="40" placeholder="\u2744\uFE0F \uD83C\uDF81 \u2B50">'+
+'<div class="form-grid">'+
+'<div><label>Amount</label><select id="fsCount"><option value="8">Few</option><option value="18" selected>Normal</option><option value="35">Many</option><option value="60">Very many</option><option value="100">Maximum</option></select></div>'+
+'<div><label>Speed</label><select id="fsSpeed"><option value="slow">Slow</option><option value="normal" selected>Normal</option><option value="fast">Fast</option></select></div>'+
+'<div><label>Size</label><select id="fsSize"><option value="verysmall">Very small</option><option value="small">Small</option><option value="medium" selected>Medium</option><option value="large">Large</option></select></div>'+
+'</div>'+
+'<label class="tg-row"><span>Spin while falling</span><input type="checkbox" id="fsSpin" class="sw-in" checked></label>'+
+'<label class="tg-row"><span>Sway side to side</span><input type="checkbox" id="fsSway" class="sw-in"></label>'+
 '<div id="fsLive" style="margin:12px auto;max-width:240px;border:1px solid #e2e9f3;border-radius:18px;overflow:hidden;text-align:center;background:#f6f7fb"></div>'+
 '<label>Festival icon (optional)</label><input type="file" id="fsFile" accept="image/png,image/jpeg"><div id="fsNote" class="hint"></div>'+
 '<div class="actions"><button type="button" id="fsSave">Save festival</button><button type="button" class="secondary" id="fsPrev">Preview</button><button type="button" class="secondary" id="fsDel">Remove icon</button></div><div id="fsMsg" class="message"></div>';
 sec.insertBefore(box,sec.firstChild);
 
-function read(){return {type:$('fsType').value,greeting:$('fsText').value.trim(),from:$('fsFrom').value,to:$('fsTo').value,color1:$('fsC1').value,color2:$('fsC2').value,login:$('fsLogin').checked,app:$('fsApp').checked,useIcon:$('fsIcon').checked,anim:$('fsAnim').checked,style:$('fsStyle').value,homeIcon:$('fsHome').value,icon:festIcon};}
-function live(){var f=read(),t=SET[f.type],c=!t?'#1764c0':(f.type==='custom'?f.color1:t[0]),on=t&&f.login;
+function read(){return {type:$('fsType').value,greeting:$('fsText').value.trim(),from:$('fsFrom').value,to:$('fsTo').value,login:$('fsLogin').checked,app:$('fsApp').checked,useIcon:$('fsIcon').checked,anim:$('fsAnim').checked,style:$('fsStyle').value,homeIcon:$('fsHome').value,fallItems:$('fsItems').value.trim(),fallCount:$('fsCount').value,fallSpeed:$('fsSpeed').value,fallSize:$('fsSize').value,fallSpin:$('fsSpin').checked,fallSway:$('fsSway').checked,icon:festIcon};}
+/* ---- App icon preview (admin) ---- */
+var homePic=null,shipped=null;
+function pic(src){var i=document.createElement('img');i.alt='App icon preview';i.style.cssText='width:100%;height:100%;object-fit:cover';i.src=src;return i;}
+function homePrev(){
+var v=$('fsHome').value,el=$('fsHomePrev');
+function show(node,info){if($('fsHome').value!==v)return;el.innerHTML='';if(typeof node==='string')el.innerHTML=node;else el.appendChild(node);$('fsHomeInfo').textContent=info;}
+$('fsHomeName').textContent=BRAND.title;
+el.style.background=SET[v]&&v!=='custom'?SET[v][0]:'#1764c0';
+if(v==='custom'){
+if(homePic){show(pic(homePic),'Your uploaded picture');return;}
+show('','Loading your picture...');
+apiWithoutToken('getHomeIcon').then(function(r){if(r.icon){homePic=r.icon;show(pic(r.icon),'Your uploaded picture');}else show('','No picture uploaded yet.');}).catch(function(){show('','Could not load your picture.');});
+}else if(v==='keep'){
+if(!shipped)shipped=fetch('manifest.json').then(function(r){return r.json();}).then(function(m){return new URL(m.icons[m.icons.length-1].src,new URL('manifest.json',location.href)).href;});
+show(brandLogoHtml_(BRAND),'No change to the phone icon');
+shipped.then(function(src){show(pic(src),'No change. This is the icon in your app files.');}).catch(function(){});
+}else if(SET[v])show(SET[v][2],'Sample only. The real icon may look different.');
+else show(brandLogoHtml_(BRAND),'Plain icon (sample only)');
+}
+function live(){homePrev();var f=read(),t=SET[f.type],c=t?t[0]:'#1764c0',on=t&&f.login;
 var ic=on&&f.useIcon?(f.icon?'<img src="'+f.icon+'" alt="" style="width:44px;height:44px">':t[2]):brandLogoHtml_(BRAND);
-$('fsLive').innerHTML='<div style="background:'+(on?c:'#1764c0')+';color:#fff;padding:16px;font-size:30px">'+ic+'<div style="font-size:13px;font-weight:700">'+esc_(BRAND.title)+'</div></div>'+(on?'<div style="margin:8px;font-size:12px;font-weight:600">'+t[2]+' '+esc_(f.greeting||t[3])+'</div>':'')+'<div style="margin:10px 18px;padding:7px;background:#fff;border-radius:20px;font-size:11px;color:#758198">Username</div><div style="margin:10px 18px 14px;padding:7px;background:'+(on?c:'#1764c0')+';border-radius:20px;font-size:12px;color:#fff">Login</div>';}
+$('fsLive').innerHTML='<div style="background:'+(on?c:'#1764c0')+';color:#fff;padding:16px;font-size:30px">'+ic+'<div style="font-size:13px;font-weight:700">'+esc_(BRAND.title)+'</div></div>'+(on?'<div style="margin:8px;font-size:12px;font-weight:600">'+t[2]+' '+esc_(f.greeting||t[3])+'</div>':'')+'<div style="margin:10px 18px;padding:7px;background:#fff;border-radius:20px;font-size:11px;color:#758198">Username</div><div style="margin:10px 18px 14px;padding:7px;background:'+(on?c:'#1764c0')+';border-radius:20px;font-size:12px;color:#fff">Login</div>';
+if(t&&f.anim&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){$('fsLive').style.position='relative';$('fsLive').innerHTML+=KEYS+'<div aria-hidden="true" style="position:absolute;inset:0;overflow:hidden;pointer-events:none">'+pieces(f,true)+'</div>';}}
 function esc_(x){var d=document.createElement('div');d.textContent=x;return d.innerHTML;}
 function note(){$('fsNote').textContent=festIcon?'Using your uploaded icon.':'Using the festival emoji.';if($('fsLive').innerHTML)live();}
-function fill(f){f=f||{};$('fsType').value=f.type||'off';$('fsText').value=f.greeting||'';$('fsFrom').value=f.from||'';$('fsTo').value=f.to||'';$('fsC1').value=f.color1||'#0f2c5c';$('fsC2').value=f.color2||'#1764c0';$('fsLogin').checked=f.login!==false;$('fsApp').checked=f.app!==false;$('fsIcon').checked=f.useIcon!==false;$('fsAnim').checked=f.anim!==false;$('fsStyle').value=f.style||'fall';$('fsHome').value=f.homeIcon&&f.homeIcon!=='auto'?f.homeIcon:'keep';festIcon=f.icon||'';note();live();}
+function fill(f){f=f||{};$('fsType').value=f.type||'off';$('fsText').value=f.greeting||'';$('fsFrom').value=f.from||'';$('fsTo').value=f.to||'';$('fsLogin').checked=f.login!==false;$('fsApp').checked=f.app!==false;$('fsIcon').checked=f.useIcon!==false;$('fsAnim').checked=f.anim!==false;$('fsStyle').value=f.style||'fall';$('fsHome').value=f.homeIcon&&f.homeIcon!=='auto'?f.homeIcon:'keep';festIcon=f.icon||'';$('fsItems').value=f.fallItems||'';$('fsCount').value=f.fallCount||'18';$('fsSpeed').value=f.fallSpeed||'normal';$('fsSize').value=f.fallSize||'medium';$('fsSpin').checked=f.fallSpin!==false;$('fsSway').checked=!!f.fallSway;note();live();}
 box.addEventListener('input',live);box.addEventListener('change',live);
 
 $('fsFile').onchange=function(){
@@ -4021,7 +4069,8 @@ x.fillStyle='#1764c0';x.fillRect(0,0,512,512);
 x.drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,512,512);
 URL.revokeObjectURL(img.src);
 showMessage('Uploading icon...','ok','fsMsg');
-api('saveHomeIcon',{icon:c.toDataURL('image/jpeg',0.88)}).then(function(r){$('fsHome').value='custom';showMessage('\u2714 '+r.message,'ok','fsMsg');}).catch(function(e){showMessage('\u2716 '+e.message,'error','fsMsg');});
+var shot=c.toDataURL('image/jpeg',0.88);
+api('saveHomeIcon',{icon:shot}).then(function(r){homePic=shot;$('fsHome').value='custom';homePrev();showMessage('\u2714 '+r.message,'ok','fsMsg');}).catch(function(e){showMessage('\u2716 '+e.message,'error','fsMsg');});
 };
 img.src=URL.createObjectURL(file);
 };
