@@ -1,11 +1,11 @@
 /* Hospital Attendance - offline service worker.
    Keeps the app page and its libraries on the phone so the link still opens
    with no internet. API calls to Google Apps Script are never cached. */
-const VERSION = 'ha-v9';
+const VERSION = 'ha-v10';
 const CACHE = 'ha-shell-' + VERSION;
 const SCOPE = self.registration.scope;
 
-const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
+const SHELL = ['./', './index.html', './manifest.json'];
 const LIBS = [
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
@@ -87,6 +87,11 @@ self.addEventListener('fetch', function (event) {
 
   if (req.mode === 'navigate') {
     event.respondWith(networkFirst(req, new URL('index.html', SCOPE).href));
+    return;
+  }
+  /* always ask for the newest manifest, so a new festival icon is seen */
+  if (url.origin === self.location.origin && /manifest\.json$/.test(url.pathname)) {
+    event.respondWith(networkFirst(req, new URL('manifest.json', SCOPE).href));
     return;
   }
   if (url.origin === self.location.origin || LIB_HOSTS.indexOf(url.hostname) >= 0) {
