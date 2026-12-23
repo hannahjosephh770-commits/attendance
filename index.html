@@ -3961,19 +3961,22 @@ box.innerHTML='<h2>&#127881; Festival Mode</h2><p class="muted">Changes the icon
 '<label class="tg-row"><span>Screen after login</span><input type="checkbox" id="fsApp" class="sw-in" checked></label>'+
 '<label class="tg-row"><span>Change app icon inside the app</span><input type="checkbox" id="fsIcon" class="sw-in" checked></label>'+
 '<label class="tg-row"><span>Live animation</span><input type="checkbox" id="fsAnim" class="sw-in" checked></label>'+
+'<label>Phone home screen icon (GitHub app)</label><select id="fsHome"><option value="auto">Automatic by date</option><option value="normal">Plain</option><option value="christmas">Christmas</option><option value="newyear">New Year</option><option value="pongal">Pongal</option><option value="republic">Republic Day</option><option value="independence">Independence Day</option><option value="diwali">Diwali</option><option value="custom">My uploaded picture</option></select>'+
+'<label>Upload phone icon (square picture)</label><input type="file" id="fsHomeFile" accept="image/png,image/jpeg">'+
+'<p class="muted">Tap Save festival. The phone icon changes later, not at once.</p>'+
 '<label>Animation style</label><select id="fsStyle"><option value="fall">Falling</option><option value="rise">Floating up</option><option value="twinkle">Twinkle</option><option value="burst">Burst</option></select>'+
 '<div id="fsLive" style="margin:12px auto;max-width:240px;border:1px solid #e2e9f3;border-radius:18px;overflow:hidden;text-align:center;background:#f6f7fb"></div>'+
 '<label>Festival icon (optional)</label><input type="file" id="fsFile" accept="image/png,image/jpeg"><div id="fsNote" class="hint"></div>'+
 '<div class="actions"><button type="button" id="fsSave">Save festival</button><button type="button" class="secondary" id="fsPrev">Preview</button><button type="button" class="secondary" id="fsDel">Remove icon</button></div><div id="fsMsg" class="message"></div>';
 sec.insertBefore(box,sec.firstChild);
 
-function read(){return {type:$('fsType').value,greeting:$('fsText').value.trim(),from:$('fsFrom').value,to:$('fsTo').value,color1:$('fsC1').value,color2:$('fsC2').value,login:$('fsLogin').checked,app:$('fsApp').checked,useIcon:$('fsIcon').checked,anim:$('fsAnim').checked,style:$('fsStyle').value,icon:festIcon};}
+function read(){return {type:$('fsType').value,greeting:$('fsText').value.trim(),from:$('fsFrom').value,to:$('fsTo').value,color1:$('fsC1').value,color2:$('fsC2').value,login:$('fsLogin').checked,app:$('fsApp').checked,useIcon:$('fsIcon').checked,anim:$('fsAnim').checked,style:$('fsStyle').value,homeIcon:$('fsHome').value,icon:festIcon};}
 function live(){var f=read(),t=SET[f.type],c=!t?'#1764c0':(f.type==='custom'?f.color1:t[0]),on=t&&f.login;
 var ic=on&&f.useIcon?(f.icon?'<img src="'+f.icon+'" alt="" style="width:44px;height:44px">':t[2]):brandLogoHtml_(BRAND);
 $('fsLive').innerHTML='<div style="background:'+(on?c:'#1764c0')+';color:#fff;padding:16px;font-size:30px">'+ic+'<div style="font-size:13px;font-weight:700">'+esc_(BRAND.title)+'</div></div>'+(on?'<div style="margin:8px;font-size:12px;font-weight:600">'+t[2]+' '+esc_(f.greeting||t[3])+'</div>':'')+'<div style="margin:10px 18px;padding:7px;background:#fff;border-radius:20px;font-size:11px;color:#758198">Username</div><div style="margin:10px 18px 14px;padding:7px;background:'+(on?c:'#1764c0')+';border-radius:20px;font-size:12px;color:#fff">Login</div>';}
 function esc_(x){var d=document.createElement('div');d.textContent=x;return d.innerHTML;}
 function note(){$('fsNote').textContent=festIcon?'Using your uploaded icon.':'Using the festival emoji.';if($('fsLive').innerHTML)live();}
-function fill(f){f=f||{};$('fsType').value=f.type||'off';$('fsText').value=f.greeting||'';$('fsFrom').value=f.from||'';$('fsTo').value=f.to||'';$('fsC1').value=f.color1||'#0f2c5c';$('fsC2').value=f.color2||'#1764c0';$('fsLogin').checked=f.login!==false;$('fsApp').checked=f.app!==false;$('fsIcon').checked=f.useIcon!==false;$('fsAnim').checked=f.anim!==false;$('fsStyle').value=f.style||'fall';festIcon=f.icon||'';note();live();}
+function fill(f){f=f||{};$('fsType').value=f.type||'off';$('fsText').value=f.greeting||'';$('fsFrom').value=f.from||'';$('fsTo').value=f.to||'';$('fsC1').value=f.color1||'#0f2c5c';$('fsC2').value=f.color2||'#1764c0';$('fsLogin').checked=f.login!==false;$('fsApp').checked=f.app!==false;$('fsIcon').checked=f.useIcon!==false;$('fsAnim').checked=f.anim!==false;$('fsStyle').value=f.style||'fall';$('fsHome').value=f.homeIcon||'auto';festIcon=f.icon||'';note();live();}
 box.addEventListener('input',live);box.addEventListener('change',live);
 
 $('fsFile').onchange=function(){
@@ -3982,6 +3985,19 @@ var img=new Image();
 img.onload=function(){var c=document.createElement('canvas');c.width=c.height=128;var k=Math.min(128/img.width,128/img.height),w=img.width*k,h=img.height*k;c.getContext('2d').drawImage(img,(128-w)/2,(128-h)/2,w,h);var out=c.toDataURL('image/png');URL.revokeObjectURL(img.src);
 if(out.length>45000){showMessage('\u2716 Please use a simpler image.','error','fsMsg');return;}festIcon=out;note();};
 img.onerror=function(){showMessage('\u2716 That file could not be read as an image.','error','fsMsg');};
+img.src=URL.createObjectURL(file);
+};
+$('fsHomeFile').onchange=function(){
+var file=this.files[0];if(!file)return;var img=new Image();
+img.onerror=function(){showMessage('\u2716 Could not read that picture.','error','fsMsg');};
+img.onload=function(){
+var c=document.createElement('canvas');c.width=c.height=512;var x=c.getContext('2d'),m=Math.min(img.width,img.height);
+x.fillStyle='#1764c0';x.fillRect(0,0,512,512);
+x.drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,512,512);
+URL.revokeObjectURL(img.src);
+showMessage('Uploading icon...','ok','fsMsg');
+api('saveHomeIcon',{icon:c.toDataURL('image/jpeg',0.88)}).then(function(r){$('fsHome').value='custom';showMessage('\u2714 '+r.message,'ok','fsMsg');}).catch(function(e){showMessage('\u2716 '+e.message,'error','fsMsg');});
+};
 img.src=URL.createObjectURL(file);
 };
 $('fsDel').onclick=function(){festIcon='';$('fsFile').value='';note();showMessage('Icon removed. Tap Save festival to apply.','ok','fsMsg');};
