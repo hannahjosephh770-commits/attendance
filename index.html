@@ -3983,7 +3983,7 @@ body.lt-after .fest-banner,body.lt-after #festFall{display:none!important}
 @keyframes ltBlink{0%,100%{transform:scale(.3);opacity:0}50%{transform:scale(1.3);opacity:1}}
 @media(prefers-reduced-motion:reduce){.lt-fx{display:none}}
 .lt-after #appScreen .lt-banner{min-height:210px;align-items:flex-start;margin:6px 0 10px;padding:10px 14px}
-@media(max-width:900px){.lt-after #appScreen .lt-banner b{font-size:28px;max-width:85%}}
+@media(max-width:900px){.lt-after #appScreen .lt-banner b{font-size:min(23px,5.8vw);max-width:100%;white-space:nowrap}}
 @media(min-width:901px){.lt-after #appScreen .lt-banner{min-height:230px}}
 .lt-run{position:absolute;left:0;right:0;bottom:6px;height:100px;overflow:hidden;pointer-events:none;z-index:2}
 #loginScreen .lg-brand>.lt-run{position:absolute;bottom:28px;z-index:1}
@@ -4024,6 +4024,25 @@ function flag(){return hill(270,'#0d3b24')+path('M400 60V280','','#dfe7ef',6)+pa
 function mosque(){var dome=function(x,y,r){return path('M'+(x-r)+' '+y+'C'+(x-r*1.2)+' '+(y-r)+' '+(x-8)+' '+(y-r)+' '+x+' '+(y-r*1.6)+'C'+(x+8)+' '+(y-r)+' '+(x+r*1.2)+' '+(y-r)+' '+(x+r)+' '+y+'V300H'+(x-r)+'Z','#04251f');};return dome(400,215,70)+dome(300,240,38)+dome(500,240,38)+each([230,558],function(x){return path('M'+x+' 300V130l6-26l6 26V300Z','#04251f');})+path('M386 300v-30q14-30 28 0v30Z','#ffd35a');}
 function crescent(){return path('M560 20a42 42 0 1 0 38 62a34 34 0 1 1-38-62Z','#ffe08a')+each([120,230,330,470,680],function(x,i){var l=i%2?52:30;return path('M'+x+' 0V'+l,'','#ffd35a',1.5)+path('M'+x+' '+l+'l11 12v18l-11 10l-11-10v-18Z','#ffb627')+circle(x,l+21,4,'#fff3b0');});}
 function sweets(){return hill(268,'#7a2a10')+path('M320 262H480Q470 286 400 286T320 262Z','#e8b13c')+each([[352,258],[388,258],[424,258],[370,232],[406,232],[388,206]],function(p){return path('M'+(p[0]-18)+' '+p[1]+'C'+(p[0]-20)+' '+(p[1]-18)+' '+(p[0]-4)+' '+(p[1]-18)+' '+p[0]+' '+(p[1]-32)+'C'+(p[0]+4)+' '+(p[1]-18)+' '+(p[0]+20)+' '+(p[1]-18)+' '+(p[0]+18)+' '+p[1]+'Z','#fff0cf','#d99a2b',1.5);})+lamp(250,262,1.1)+lamp(550,262,1.1);}
+function ganesha(){var sk='#f2a08c',ln='#b85c4a',gd='#ffcf3a';
+return hill(268,'#7a2a10')+circle(400,150,82,'#ffd86b',.28)+circle(400,150,60,'#ffe9a8',.35)
++path('M322 262H478L466 286H334Z','#e8b13c','#8a5a14',2)
++path('M340 262C326 232 362 222 400 238C438 222 474 232 460 262Z','#e0a10a','#8a5a14',2)
++path('M362 242C352 214 362 188 400 186C438 188 448 214 438 242Q400 262 362 242Z',sk,ln,2)
++path('M366 236Q400 254 434 236L428 254Q400 264 372 254Z','#c4202c')
++path('M372 194Q340 200 342 232','',sk,13)+path('M428 194Q460 200 456 228','',sk,13)
++path('M366 148C326 118 312 172 340 188Q356 198 372 176Z',sk,ln,2)+path('M434 148C474 118 488 172 460 188Q444 198 428 176Z',sk,ln,2)
++path('M370 150C366 118 434 118 430 150C434 176 418 188 400 188C382 188 366 176 370 150Z',sk,ln,2)
++path('M400 166C398 196 396 214 414 222C432 228 438 212 428 208','',ln,19)+path('M400 166C398 196 396 214 414 222C432 228 438 212 428 208','',sk,15)
++path('M386 178Q376 194 364 190Q376 186 378 174Z','#fff')+path('M416 178L428 184L418 188Z','#fff')
++circle(386,154,3.2,'#2b140c')+circle(414,154,3.2,'#2b140c')
++path('M392 134Q400 152 408 134','','#fff',3)+path('M400 134V145','','#c4202c',3)
++path('M370 130Q372 112 386 108Q388 88 400 78Q412 88 414 108Q428 112 430 130Q400 118 370 130Z',gd,'#a9791c',2)
++circle(400,108,5,'#c4202c')+circle(400,75,4,gd)
++path('M376 192Q400 222 424 192','',gd,4)
++circle(456,228,9,'#fff0cf')+circle(342,232,8,sk)
++each([[292,266],[316,266],[304,246],[484,266],[508,266],[496,246]],function(p){return path('M'+(p[0]-12)+' '+p[1]+'Q'+(p[0]-12)+' '+(p[1]-12)+' '+p[0]+' '+(p[1]-22)+'Q'+(p[0]+12)+' '+(p[1]-12)+' '+(p[0]+12)+' '+p[1]+'Z','#fff0cf','#d99a2b',1.5);})
++lamp(248,268,.9)+lamp(552,268,.9);}
 function banana(x,s){return '<g transform="translate('+x+' 280) scale('+s+' 1)">'+path('M0 0V-110','','#6fae2f',12)+path('M0 -105Q50 -175 105 -120Q55 -125 0 -105Z','#3f8f2f')+path('M0 -100Q-30 -185 -90 -150Q-40 -135 0 -100Z','#4fa53a')+'</g>';}
 var THEMES={
 normal:{name:'Normal view'},
@@ -4036,7 +4055,7 @@ diwali:{name:'Deepavali',hi:'Happy Deepavali',sky:'linear-gradient(#1c0533,#6d1a
 tamilny:{name:'Tamil New Year',hi:'Happy Tamil New Year',sky:'linear-gradient(#14532d,#3f8f2f 60%,#e9b82c)',acc:'#2f6b1f',bit:'#ffe27a',top:garland,ground:function(){return hill(268,'#1f5a2a')+kolam(400,240)+lamp(270,262,1.2)+lamp(530,262,1.2)+banana(170,1)+banana(630,-1);}},
 ramzan:{name:'Ramzan',hi:'Eid Mubarak',sky:'linear-gradient(#031d2b,#0d6b5c)',acc:'#0b6353',bit:'#ffe08a',top:crescent,ground:mosque},
 bakrid:{name:'Bakrid',hi:'Eid al-Adha Mubarak',sky:'linear-gradient(#171347,#2f7d78)',acc:'#2b4c86',bit:'#ffe08a',top:crescent,ground:mosque},
-vinayagar:{name:'Vinayagar Chaturthi',hi:'Happy Vinayagar Chaturthi',sky:'linear-gradient(#7c1d0c,#d9641a 70%,#f2a72e)',acc:'#a8320f',bit:'#ffd02b',top:garland,ground:sweets},
+vinayagar:{name:'Vinayagar Chaturthi',hi:'Happy Vinayagar Chaturthi',sky:'linear-gradient(#7c1d0c,#d9641a 70%,#f2a72e)',acc:'#a8320f',bit:'#ffd02b',top:garland,ground:ganesha},
 ayudha:{name:'Ayudha Pooja',hi:'Happy Ayudha Pooja',sky:'linear-gradient(#4a1d05,#a8620a 70%,#e0a42a)',acc:'#8a4300',top:garland,ground:function(){return hill(268,'#3d1d08')+banana(230,1)+banana(570,-1)+kolam(400,245)+lamp(340,262,1.1)+lamp(460,262,1.1)+lamp(400,230,1.4);}}
 };
 function svg(id,box,align,inner){return '<svg id="'+id+'" class="lt-art" viewBox="'+box+'" preserveAspectRatio="'+align+' slice" aria-hidden="true">'+inner+'</svg>';}
@@ -4054,8 +4073,8 @@ el.appendChild(d);}
 var SPEED={veryslow:2,slow:1.45,normal:1,fast:.7,veryfast:.5},runUid=0;
 function startRunner(ban,t,speed){
 if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-const wide=window.innerWidth>900&&!(ban.closest&&ban.closest('#ltPv')),big=ban.classList&&ban.classList.contains('lt-banner')?(wide?1.7:1.25):(wide?1.5:1),uid=++runUid,dg='ltdg'+uid,bg='ltbg'+uid,T=9000*(SPEED[speed]||1);
-const r=document.createElement('div');r.style.cssText='position:absolute;bottom:0;z-index:3;text-shadow:none;line-height:0';ban.appendChild(r);
+const wide=window.innerWidth>900&&!(ban.closest&&ban.closest('#ltPv')),big=ban.classList&&ban.classList.contains('lt-banner')?(t==='christmas'?(wide?1.2:.9):(wide?1.7:1.25)):(wide?1.5:1),uid=++runUid,dg='ltdg'+uid,bg='ltbg'+uid,T=9000*(SPEED[speed]||1);
+const r=document.createElement('div');r.className='lt-team';r.style.cssText='position:absolute;bottom:0;z-index:3;text-shadow:none;line-height:0';ban.appendChild(r);
 const limb=(x,y,a,b,l1,l2,c,w)=>{const kx=x+Math.sin(a)*l1,ky=y+Math.cos(a)*l1,fx=kx+Math.sin(b)*l2,fy=ky+Math.cos(b)*l2;
 return `<path d="M${x} ${y}L${kx} ${ky}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round"/><path d="M${kx} ${ky}L${fx} ${fy}" stroke="${c}" stroke-width="${w*.6}" fill="none" stroke-linecap="round"/><circle cx="${fx}" cy="${fy}" r="${w*.45}" fill="#1d120b"/>`;};
 const beast=(x,p,deer)=>{const c=deer?'#a8673a':'#ece3d3',d=deer?'#70401f':'#b3a794';
@@ -4083,7 +4102,7 @@ const basket=(x,y)=>`<path d="M${x-8} ${y}h20l-4 10h-12Z" fill="#8a5428"/>`+[[-4
 const umbrella=(c)=>(x,y)=>`<path d="M${x} ${y+4}V${y-28}" stroke="#e8c15a" stroke-width="2"/><path d="M${x-14} ${y-26}q14-20 28 0Z" fill="${c}" stroke="#ffd02b" stroke-width="2"/>`+[-12,-6,0,6,12].map(k=>`<circle cx="${x+k}" cy="${y-23}" r="1.6" fill="#ffd02b"/>`).join('');
 const auto=(x,p,a)=>`<g transform="translate(${x} ${Math.sin(p*2)*.8})"><path d="M8 52L16 26Q18 14 32 14H62Q72 14 72 30V52Z" fill="#f4b81c"/><path d="M20 28L22 20H38V34H18ZM44 20H62V34H44Z" fill="#233047"/><path d="M8 46H72V54H8Z" fill="#1d2a20"/><path d="M16 17q8 10 16 0t16 0t16 0" stroke="#f7790a" stroke-width="4" fill="none" stroke-dasharray="1 4" stroke-linecap="round"/><path d="M14 24q-10-8-4-18q8 6 6 18" fill="#3f8f2f"/>${wheel(20,56,8,a)}${wheel(60,56,8,a)}</g>`;
 const run=f=>{const p=f*Math.PI*18;let g='',W=230;
-if(t==='christmas'){g=beast(4,p,true)+beast(68,p+1.3,true)+`<path d="M46 34Q110 48 166 40" stroke="#c9a04a" stroke-width="1.5" fill="none"/>
+if(t==='christmas'){g=`<g transform="translate(33.25 16.25) scale(.75)">${beast(4,p,true)+beast(68,p+1.3,true)}</g><path d="M68 42Q118 50 166 40" stroke="#c9a04a" stroke-width="1.5" fill="none"/>
 <g transform="translate(150 ${Math.sin(p)})"><circle cx="42" cy="26" r="8" fill="#e8b48e"/><path d="M34 24q6-18 20-6l-4 6Z" fill="#c4202c"/><circle cx="55" cy="19" r="3" fill="#fff"/><path d="M36 30q6 12 12 0Z" fill="#fff"/><path d="M32 36h22v12H32Z" fill="#c4202c"/><circle cx="66" cy="32" r="12" fill="#2f7a45"/><path d="M14 36q2 18 20 18h34q12-2 10-18l-10 8H26Z" fill="#a3161f"/><path d="M14 60h60q10 0 10-10M26 54v6M62 54v6" stroke="#e0b95a" stroke-width="3" fill="none"/></g>`;W=240;}
 else if(t==='pongal'){g=beast(4,p,false)+beast(30,p+2,false)+`<path d="M60 36L120 44" stroke="#6b3d1c" stroke-width="3.5"/><g transform="translate(108 ${Math.sin(p*2)*.8})"><path d="M10 34h66l-6 14H16Z" fill="#8a5428"/><path d="M14 34q4-26 30-22q28-8 30 22Z" fill="#e0b23a"/><path d="M24 32l6-16M38 32V12M52 32l6-18M64 32l4-12" stroke="#a9791c" stroke-width="2"/>${wheel(44,49,15,-f*1600)}</g>`;W=195;}
 else if(t==='ayudha'){g=auto(4,p,-f*2200)+auto(100,p+1,-f*2200);W=190;}
@@ -4155,7 +4174,6 @@ document.querySelectorAll('#appScreen .admin-content').forEach(function(area){
 var ban=document.createElement('div'),txt=document.createElement('b');ban.className='lt-banner';
 ban.innerHTML='<svg viewBox="200 40 400 260" preserveAspectRatio="xMidYMax meet" aria-hidden="true">'+a.ground()+'</svg>';
 txt.textContent=greet(c,a);ban.insertBefore(txt,ban.firstChild);area.insertBefore(ban,area.firstChild);
-if(c.theme==='christmas')ban.classList.add('lt-santa');
 if(c.theme==='christmas')startFx(ban,txt,'snow',c.speed);else addFx(ban,c.theme,18,c.speed);startRunner(ban,c.theme,c.speed);});
 var bar=document.querySelector('#appScreen .topbar');
 if(bar){if(getComputedStyle(bar).position==='static')bar.style.position='relative';if(c.theme==='christmas')startFx(bar,bar.firstChild,'snow',c.speed);else addFx(bar,c.theme,14,c.speed);}}
@@ -4222,7 +4240,7 @@ apiWithoutToken('getBranding').then(function(b){applyBranding(b);}).catch(functi
 <style>
 /* festival box: Dashboard only, curved edge */
 .admin-content:has(>#empDashboard.hidden)>.lt-banner,.admin-content:has(>#adminDashboard.hidden)>.lt-banner{display:none!important}
-body.lt-after #appScreen .lt-banner{margin:6px -12px 10px;border-radius:18px;min-height:150px}@media(min-width:901px){body.lt-after #appScreen .lt-banner{min-height:170px}}body.lt-after #appScreen .lt-banner.lt-santa>.lt-run{left:-21.4%;right:-21.4%;transform:scale(.7);transform-origin:50% 100%}
+body.lt-after #appScreen .lt-banner{margin:6px -12px 10px;border-radius:18px;min-height:150px}@media(min-width:901px){body.lt-after #appScreen .lt-banner{min-height:170px}}
 .lt-after #appScreen .lt-banner>div:not([class]){bottom:12px!important}
 /* ===== BIRTHDAY WISH ===== */
 #bdayWish{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;background:rgba(25,12,55,.82);overflow:hidden}
