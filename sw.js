@@ -1,7 +1,7 @@
 /* Hospital Attendance - offline service worker.
    Keeps the app page and its libraries on the phone so the link still opens
    with no internet. API calls to Google Apps Script are never cached. */
-const VERSION = 'ha-v18';
+const VERSION = 'ha-v19';
 const CACHE = 'ha-shell-' + VERSION;
 const SCOPE = self.registration.scope;
 
