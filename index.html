@@ -3934,207 +3934,6 @@ sec.insertBefore(segBar_('emSeg',[['e','&#128100; Employees'],['a','&#128737;&#6
 show('e');
 })();
 </script>
-<script>
-/* ===== FESTIVAL MODE ===== */
-(function(){
-var SET={christmas:['#8b1e2d','#173f35','\uD83C\uDF85','Merry Christmas'],
-newyear:['#18213f','#c9a44c','\uD83C\uDF86','Happy New Year'],
-pongal:['#274b36','#d99a2b','\uD83C\uDF3E','Happy Pongal'],
-republic:['#17305c','#d9822b','\uD83C\uDDEE\uD83C\uDDF3','Happy Republic Day'],
-independence:['#17305c','#d9822b','\uD83C\uDDEE\uD83C\uDDF3','Happy Independence Day'],
-diwali:['#3b2150','#d49a35','\uD83E\uDE94','Happy Diwali'],
-custom:['#0f2c5c','#1764c0','\uD83C\uDF89','']};
-function $(id){return document.getElementById(id);}
-var festIcon='';
-
-var FALL={christmas:['\u2744\uFE0F','\uD83C\uDF84','\uD83C\uDF81'],newyear:['\uD83C\uDF86','\u2728','\uD83C\uDF89'],pongal:['\uD83C\uDF3E','\u2600\uFE0F','\uD83C\uDF3C'],republic:['\uD83C\uDDEE\uD83C\uDDF3','\u2728'],independence:['\uD83C\uDDEE\uD83C\uDDF3','\u2728'],diwali:['\uD83E\uDE94','\u2728','\uD83C\uDF87'],custom:['\uD83C\uDF89','\u2728']};
-var KEYS='<style>@keyframes festfall{from{transform:translateY(-10vh) rotate(0)}50%{margin-left:var(--sway)}to{transform:translateY(110vh) rotate(var(--spin))}}'+
-'@keyframes festrise{from{transform:translateY(110vh)}50%{margin-left:var(--sway)}to{transform:translateY(-10vh)}}'+
-'@keyframes festtwinkle{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:.9;transform:scale(1.2)}}'+
-'@keyframes festburst{0%{opacity:0;transform:scale(.2)}30%{opacity:1}100%{opacity:0;transform:scale(2.6)}}'+
-'@keyframes festmini{from{top:-15%;transform:rotate(0)}50%{margin-left:var(--sway)}to{top:105%;transform:rotate(var(--spin))}}</style>';
-/* one emoji = one item, even flags */
-function fallList(f){
-var x=String(f.fallItems||'').replace(/[<>&]/g,'').trim();
-if(!x)return FALL[f.type];
-var a=window.Intl&&Intl.Segmenter?Array.from(new Intl.Segmenter().segment(x),function(s){return s.segment;}):x.split(/\s+/);
-return a.filter(function(c){return c.trim();});
-}
-function pieces(f,mini){
-var list=fallList(f),st=f.style||'fall',still=st==='twinkle'||st==='burst';
-var n=Number(f.fallCount)||18,k={slow:1.6,normal:1,fast:0.55}[f.fallSpeed]||1,z={verysmall:0.45,small:0.7,medium:1,large:1.7}[f.fallSize]||1;
-if(mini)n=Math.round(n/2);
-var out='';
-for(var i=0;i<n;i++){
-var dur=(still?2+Math.random()*3:7+Math.random()*7)*k*(mini?0.6:1);
-var name=mini&&!still?'festmini':'fest'+st;
-out+='<span style="position:absolute;top:'+(still?Math.random()*85:0)+'%;left:'+(i*(95/n)+Math.random()*3)+'%;font-size:'+((12+Math.random()*12)*z)+'px;opacity:.75;--spin:'+(f.fallSpin===false?0:360)+'deg;--sway:'+(f.fallSway?(i%2?30:-30):0)+'px;animation:'+name+' '+dur+'s linear -'+(Math.random()*dur)+'s infinite'+(mini&&st==='rise'?' reverse':'')+'">'+list[i%list.length]+'</span>';
-}
-return out;
-}
-function animate(f){
-var old=$('festFall');if(old)old.remove();
-if(!f||!f.active||!f.anim||!FALL[f.type])return;
-if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-var box=document.createElement('div');box.id='festFall';box.setAttribute('aria-hidden','true');
-box.style.cssText='position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:9999';
-var css=KEYS+pieces(f);
-box.innerHTML=css;document.body.appendChild(box);
-/* show only on the screens that are switched on */
-var tick=function(){if(!box.isConnected)return;var onLogin=!$('loginScreen').classList.contains('hidden');box.style.display=(onLogin?f.login:f.app)?'':'none';setTimeout(tick,700);};tick();
-}
-
-function paint(f){
-if(f)f=Object.assign({},f,{login:false});
-try{if(f&&JSON.parse(localStorage.getItem('hospitalBranding')).loginTheme.after)f.app=false;}catch(e){}
-animate(f);
-var old=$('festStyle');if(old)old.remove();
-document.querySelectorAll('.fest-banner').forEach(function(e){e.remove();});
-var logo=document.querySelector('#loginScreen .login-logo');if(logo)logo.innerHTML=brandLogoHtml_(BRAND);
-if(!f||!f.active||!SET[f.type])return;
-var t=SET[f.type],c1=t[0],c2=t[1];
-/* c1 = main colour, c2 = accent. Style: festive curve */
-var css='';
-if(f.login)css+='#loginScreen.login-wrap{background:#f6f7fb!important}'+
-'#loginScreen .login-card{background:#f6f7fb!important}'+
-'#loginScreen .lg-brand{background:'+c1+'!important}'+
-'#loginScreen .lg-form{background:transparent!important;box-shadow:none!important;margin-top:0!important;border-radius:0!important}'+
-'#loginScreen .lg-field input{border-radius:28px!important;background:#fff}'+
-'#loginButton{background:'+c1+'!important;border-radius:28px!important}'+
-'@media(max-width:760px){#loginScreen .lg-brand{border-radius:0 0 50% 50%/0 0 46px 46px}}'+
-'@media(min-width:761px){#loginScreen .lg-brand{border-radius:0 60px 60px 0}}';
-if(f.app)css+='.topbar{background:'+c1+'!important;border-radius:0 0 22px 22px}.tab{border-radius:22px!important}.tab.active{background:'+c1+'!important;color:#fff!important}';
-var st=document.createElement('style');st.id='festStyle';
-st.textContent=css+'.fest-banner{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13.5px;font-weight:600;letter-spacing:.2px;padding:9px 16px;margin:10px 0;border-radius:28px;color:#1f2a3d;background:#fff;border:1px solid '+c2+'}';
-document.head.appendChild(st);
-var text=t[2]+' '+(f.greeting||t[3]);
-function banner(before){if(!before)return;var d=document.createElement('div');d.className='fest-banner';d.textContent=text;before.parentNode.insertBefore(d,before);}
-if(f.login)banner($('loginMessage'));
-if(f.app)banner($('appMessage'));
-if(f.useIcon){
-var l=document.querySelector('link[rel="icon"]')||document.head.appendChild(document.createElement('link'));
-l.rel='icon';if(f.icon){l.href=f.icon;var a=document.querySelector('link[rel="apple-touch-icon"]')||document.head.appendChild(document.createElement('link'));a.rel='apple-touch-icon';a.href=f.icon;}
-}
-}
-
-/* ---- Employees get an Update button when the admin changes the look ---- */
-function lookKey(f){var c=Object.assign({},f||{});delete c.active;return JSON.stringify(c);}
-function lookSaved(){try{return JSON.parse(localStorage.getItem('ha_look')||'null');}catch(e){return null;}}
-window.lookAccept=function(f){
-try{localStorage.setItem('ha_look',JSON.stringify(f||{}));}catch(e){}
-var bar=$('lookBar');if(bar)bar.remove();
-};
-function offer(f){
-f=f||{};var old=lookSaved();
-if(!old||lookKey(old)===lookKey(f)){window.lookAccept(f);paint(f);return;}
-paint(old);
-var bar=$('lookBar');if(bar)bar.remove();
-bar=document.createElement('div');bar.id='lookBar';
-bar.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));max-width:420px;margin:auto;z-index:99999;display:flex;align-items:center;gap:10px;background:#12294d;color:#fff;padding:12px 14px;border-radius:14px;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.3)';
-bar.innerHTML='<span style="flex:1">&#127881; New update available</span><button type="button" style="background:#fff;color:#12294d;border:0;border-radius:18px;padding:8px 18px;font-weight:700">Update</button>';
-bar.querySelector('button').onclick=function(){
-window.lookAccept(f);paint(f);
-if('serviceWorker' in navigator)navigator.serviceWorker.getRegistration().then(function(r){if(r)r.update();}).catch(function(){});
-};
-document.body.appendChild(bar);
-}
-function lookCheck(){if(document.hidden)return;apiWithoutToken('getBranding').then(function(b){applyBranding(b);}).catch(function(){});}
-document.addEventListener('visibilitychange',lookCheck);
-setInterval(lookCheck,300000);
-
-var _apply=window.applyBranding;
-window.applyBranding=function(b){_apply(b);if(b)offer(b.festival);};
-
-var sec=$('adminBranding'),box=document.createElement('div');box.className='panel';
-box.innerHTML='<h2>&#127881; Festival Mode (after login)</h2><p class="muted">Changes the icon and the screens after login. The login page is set above. Festival look, when switched on for after login, replaces this.</p>'+
-'<label>Festival</label><select id="fsType"><option value="off">Off</option><option value="christmas">Christmas</option><option value="newyear">New Year</option><option value="pongal">Pongal</option><option value="republic">Republic Day</option><option value="independence">Independence Day</option><option value="diwali">Diwali</option><option value="custom">Custom</option></select>'+
-'<label>Greeting (optional)</label><input id="fsText" maxlength="80">'+
-'<div class="form-grid"><div><label>From (optional)</label><input type="date" id="fsFrom"></div><div><label>To (optional)</label><input type="date" id="fsTo"></div>'+
-'</div>'+
-'<label class="tg-row" style="display:none"><span>Login page</span><input type="checkbox" id="fsLogin" class="sw-in" checked></label>'+
-'<label class="tg-row"><span>Screen after login</span><input type="checkbox" id="fsApp" class="sw-in" checked></label>'+
-'<label class="tg-row"><span>Change app icon inside the app</span><input type="checkbox" id="fsIcon" class="sw-in" checked></label>'+
-'<label class="tg-row"><span>Live animation</span><input type="checkbox" id="fsAnim" class="sw-in" checked></label>'+
-'<label>App icon for phone and desktop</label><select id="fsHome"><option value="keep">No change</option><option value="normal">Plain</option><option value="christmas">Christmas</option><option value="newyear">New Year</option><option value="pongal">Pongal</option><option value="republic">Republic Day</option><option value="independence">Independence Day</option><option value="diwali">Diwali</option><option value="custom">My uploaded picture</option></select>'+
-'<label>Upload phone icon (square picture)</label><input type="file" id="fsHomeFile" accept="image/png,image/jpeg">'+
-'<div style="display:flex;flex-direction:column;align-items:center;gap:6px;margin:10px 0"><div id="fsHomePrev" style="width:72px;height:72px;border-radius:18px;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:40px;color:#fff;background:#1764c0"></div><div id="fsHomeName" style="font-size:12px;font-weight:600"></div><div id="fsHomeInfo" class="hint"></div></div>'+
-'<p class="muted">Tap Save festival. It changes only when you choose here, and takes some time.</p>'+
-'<label>Animation style</label><select id="fsStyle"><option value="fall">Falling</option><option value="rise">Floating up</option><option value="twinkle">Twinkle</option><option value="burst">Burst</option></select>'+
-'<label>What falls (leave empty for festival emojis)</label><input id="fsItems" maxlength="40" placeholder="\u2744\uFE0F \uD83C\uDF81 \u2B50">'+
-'<div class="form-grid">'+
-'<div><label>Amount</label><select id="fsCount"><option value="8">Few</option><option value="18" selected>Normal</option><option value="35">Many</option><option value="60">Very many</option><option value="100">Maximum</option></select></div>'+
-'<div><label>Speed</label><select id="fsSpeed"><option value="slow">Slow</option><option value="normal" selected>Normal</option><option value="fast">Fast</option></select></div>'+
-'<div><label>Size</label><select id="fsSize"><option value="verysmall">Very small</option><option value="small">Small</option><option value="medium" selected>Medium</option><option value="large">Large</option></select></div>'+
-'</div>'+
-'<label class="tg-row"><span>Spin while falling</span><input type="checkbox" id="fsSpin" class="sw-in" checked></label>'+
-'<label class="tg-row"><span>Sway side to side</span><input type="checkbox" id="fsSway" class="sw-in"></label>'+
-'<div id="fsLive" style="display:none;margin:12px auto;max-width:240px;border:1px solid #e2e9f3;border-radius:18px;overflow:hidden;text-align:center;background:#f6f7fb"></div>'+
-'<label>Festival icon (optional)</label><input type="file" id="fsFile" accept="image/png,image/jpeg"><div id="fsNote" class="hint"></div>'+
-'<div class="actions"><button type="button" id="fsSave">Save festival</button><button type="button" class="secondary" id="fsPrev">Preview</button><button type="button" class="secondary" id="fsDel">Remove icon</button></div><div id="fsMsg" class="message"></div>';
-sec.insertBefore(box,sec.firstChild);
-
-function read(){return {type:$('fsType').value,greeting:$('fsText').value.trim(),from:$('fsFrom').value,to:$('fsTo').value,login:$('fsLogin').checked,app:$('fsApp').checked,useIcon:$('fsIcon').checked,anim:$('fsAnim').checked,style:$('fsStyle').value,homeIcon:$('fsHome').value,fallItems:$('fsItems').value.trim(),fallCount:$('fsCount').value,fallSpeed:$('fsSpeed').value,fallSize:$('fsSize').value,fallSpin:$('fsSpin').checked,fallSway:$('fsSway').checked,icon:festIcon};}
-/* ---- App icon preview (admin) ---- */
-var homePic=null,shipped=null;
-function pic(src){var i=document.createElement('img');i.alt='App icon preview';i.style.cssText='width:100%;height:100%;object-fit:cover';i.src=src;return i;}
-function homePrev(){
-var v=$('fsHome').value,el=$('fsHomePrev');
-function show(node,info){if($('fsHome').value!==v)return;el.innerHTML='';if(typeof node==='string')el.innerHTML=node;else el.appendChild(node);$('fsHomeInfo').textContent=info;}
-$('fsHomeName').textContent=BRAND.title;
-el.style.background=SET[v]&&v!=='custom'?SET[v][0]:'#1764c0';
-if(v==='custom'){
-if(homePic){show(pic(homePic),'Your uploaded picture');return;}
-show('','Loading your picture...');
-apiWithoutToken('getHomeIcon').then(function(r){if(r.icon){homePic=r.icon;show(pic(r.icon),'Your uploaded picture');}else show('','No picture uploaded yet.');}).catch(function(){show('','Could not load your picture.');});
-}else if(v==='keep'){
-if(!shipped)shipped=fetch('manifest.json').then(function(r){return r.json();}).then(function(m){return new URL(m.icons[m.icons.length-1].src,new URL('manifest.json',location.href)).href;});
-show(brandLogoHtml_(BRAND),'No change to the phone icon');
-shipped.then(function(src){show(pic(src),'No change. This is the icon in your app files.');}).catch(function(){});
-}else if(SET[v])show(SET[v][2],'Sample only. The real icon may look different.');
-else show(brandLogoHtml_(BRAND),'Plain icon (sample only)');
-}
-function live(){homePrev();var f=read(),t=SET[f.type],c=t?t[0]:'#1764c0',on=t&&f.login;
-var ic=on&&f.useIcon?(f.icon?'<img src="'+f.icon+'" alt="" style="width:44px;height:44px">':t[2]):brandLogoHtml_(BRAND);
-$('fsLive').innerHTML='<div style="background:'+(on?c:'#1764c0')+';color:#fff;padding:16px;font-size:30px">'+ic+'<div style="font-size:13px;font-weight:700">'+esc_(BRAND.title)+'</div></div>'+(on?'<div style="margin:8px;font-size:12px;font-weight:600">'+t[2]+' '+esc_(f.greeting||t[3])+'</div>':'')+'<div style="margin:10px 18px;padding:7px;background:#fff;border-radius:20px;font-size:11px;color:#758198">Username</div><div style="margin:10px 18px 14px;padding:7px;background:'+(on?c:'#1764c0')+';border-radius:20px;font-size:12px;color:#fff">Login</div>';
-if(t&&f.anim&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){$('fsLive').style.position='relative';$('fsLive').innerHTML+=KEYS+'<div aria-hidden="true" style="position:absolute;inset:0;overflow:hidden;pointer-events:none">'+pieces(f,true)+'</div>';}}
-function esc_(x){var d=document.createElement('div');d.textContent=x;return d.innerHTML;}
-function note(){$('fsNote').textContent=festIcon?'Using your uploaded icon.':'Using the festival emoji.';if($('fsLive').innerHTML)live();}
-function fill(f){f=f||{};$('fsType').value=f.type||'off';$('fsText').value=f.greeting||'';$('fsFrom').value=f.from||'';$('fsTo').value=f.to||'';$('fsLogin').checked=f.login!==false;$('fsApp').checked=f.app!==false;$('fsIcon').checked=f.useIcon!==false;$('fsAnim').checked=f.anim!==false;$('fsStyle').value=f.style||'fall';$('fsHome').value=f.homeIcon&&f.homeIcon!=='auto'?f.homeIcon:'keep';festIcon=f.icon||'';$('fsItems').value=f.fallItems||'';$('fsCount').value=f.fallCount||'18';$('fsSpeed').value=f.fallSpeed||'normal';$('fsSize').value=f.fallSize||'medium';$('fsSpin').checked=f.fallSpin!==false;$('fsSway').checked=!!f.fallSway;note();live();}
-box.addEventListener('input',live);box.addEventListener('change',live);
-
-$('fsFile').onchange=function(){
-var file=this.files[0];if(!file)return;
-var img=new Image();
-img.onload=function(){var c=document.createElement('canvas');c.width=c.height=128;var k=Math.min(128/img.width,128/img.height),w=img.width*k,h=img.height*k;c.getContext('2d').drawImage(img,(128-w)/2,(128-h)/2,w,h);var out=c.toDataURL('image/png');URL.revokeObjectURL(img.src);
-if(out.length>45000){showMessage('\u2716 Please use a simpler image.','error','fsMsg');return;}festIcon=out;note();};
-img.onerror=function(){showMessage('\u2716 That file could not be read as an image.','error','fsMsg');};
-img.src=URL.createObjectURL(file);
-};
-$('fsHomeFile').onchange=function(){
-var file=this.files[0];if(!file)return;var img=new Image();
-img.onerror=function(){showMessage('\u2716 Could not read that picture.','error','fsMsg');};
-img.onload=function(){
-var c=document.createElement('canvas');c.width=c.height=512;var x=c.getContext('2d'),m=Math.min(img.width,img.height);
-x.fillStyle='#1764c0';x.fillRect(0,0,512,512);
-x.drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,512,512);
-URL.revokeObjectURL(img.src);
-showMessage('Uploading icon...','ok','fsMsg');
-var shot=c.toDataURL('image/jpeg',0.88);
-api('saveHomeIcon',{icon:shot}).then(function(r){homePic=shot;$('fsHome').value='custom';homePrev();showMessage('\u2714 '+r.message,'ok','fsMsg');}).catch(function(e){showMessage('\u2716 '+e.message,'error','fsMsg');});
-};
-img.src=URL.createObjectURL(file);
-};
-$('fsDel').onclick=function(){festIcon='';$('fsFile').value='';note();showMessage('Icon removed. Tap Save festival to apply.','ok','fsMsg');};
-$('fsPrev').onclick=function(){var f=read();f.active=f.type!=='off';paint(f);showMessage('Preview only. Tap Save festival to keep it.','ok','fsMsg');};
-$('fsSave').onclick=async function(){showMessage('Saving...','ok','fsMsg');try{var r=await api('saveFestival',read());window.lookAccept(r.branding.festival);applyBranding(r.branding);showMessage('\u2714 '+r.message,'ok','fsMsg');}catch(e){showMessage('\u2716 '+e.message,'error','fsMsg');}};
-
-var _render=window.renderBranding;
-window.renderBranding=async function(){await _render();try{fill((await apiWithoutToken('getBranding')).festival);}catch(e){showMessage('\u2716 '+e.message,'error','fsMsg');}};
-
-try{var cached=JSON.parse(localStorage.getItem('hospitalBranding')||'null');if(cached)paint(cached.festival);}catch(e){}
-apiWithoutToken('getBranding').then(function(b){offer(b.festival);}).catch(function(){});
-})();
-</script>
 <style>
 /* ===== LOGIN PAGE LOOK (chosen by admin) ===== */
 #loginScreen[data-lt]{position:relative;overflow:hidden;background:var(--sky)!important}
@@ -4148,7 +3947,7 @@ apiWithoutToken('getBranding').then(function(b){offer(b.festival);}).catch(funct
 #loginScreen[data-lt] .lt-greet{display:block}
 .lt-art{position:absolute;left:0;width:100%;display:block;pointer-events:none}
 #loginScreen>#ltGround{bottom:0;height:40%}
-#loginScreen>#ltTop{top:0;height:150px}
+#loginScreen>#ltTop{top:0;height:15vw;min-height:150px}
 #loginScreen .lg-brand>#ltGround{position:absolute;bottom:26px;height:130px;z-index:0}
 #loginScreen .lg-brand>#ltTop{position:absolute;top:0;height:90px;z-index:0}
 .lt-bit{position:absolute;top:-20px;border-radius:50%;pointer-events:none;animation:ltFall linear infinite}
@@ -4166,6 +3965,28 @@ body.lt-after .fest-banner,body.lt-after #festFall{display:none!important}
 .lt-banner{position:relative;overflow:hidden;min-height:96px;border-radius:16px;margin:10px 0;display:flex;align-items:center;padding:14px 18px;color:#fff;background:var(--asky);text-shadow:0 2px 8px rgba(0,0,0,.65)}
 .lt-banner b{position:relative;z-index:1;max-width:55%;font:700 italic 22px/1.25 Georgia,"Times New Roman",serif}
 .lt-banner svg{position:absolute;right:0;bottom:0;width:48%;height:100%}
+.lt-pv{max-width:250px;margin:8px auto 14px;border-radius:18px;overflow:hidden;background:#0f2c5c;color:#fff;text-align:center;border:1px solid #d5deea}
+.lt-pv-top{position:relative;padding:14px 10px 78px;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.lt-pv-top svg{position:absolute;left:0;bottom:0;width:100%;height:76px}
+.lt-pv-logo{display:flex;width:48px;height:48px;margin:6px auto;border-radius:50%;overflow:hidden;align-items:center;justify-content:center;font-size:26px;background:rgba(255,255,255,.2)}
+.lt-pv-logo img{width:100%;height:100%;object-fit:cover}
+.lt-pv-form{background:#fff;padding:10px 16px}
+.lt-pv-form i{display:block;height:18px;border:1px solid #d5deea;border-radius:6px;margin-bottom:6px}
+.lt-pv-form b{display:block;border-radius:7px;padding:5px;font-size:12px;text-shadow:none}
+.lt-fx{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2;border-radius:inherit}
+.lt-fx i{position:absolute;font-style:normal;line-height:1;text-shadow:none;animation:ltDown linear infinite}
+.lt-fx.up i{animation-name:ltUp}
+.lt-fx.blink i{animation-name:ltBlink}
+@keyframes ltDown{from{top:-20%;transform:rotate(0)}to{top:110%;transform:rotate(360deg)}}
+@keyframes ltUp{from{top:110%;opacity:1}to{top:-20%;opacity:.3}}
+@keyframes ltBlink{0%,100%{transform:scale(.3);opacity:0}50%{transform:scale(1.3);opacity:1}}
+@media(prefers-reduced-motion:reduce){.lt-fx{display:none}}
+.lt-after #appScreen .lt-banner{min-height:160px;align-items:flex-start}
+.lt-run{position:absolute;left:0;right:0;bottom:6px;height:100px;overflow:hidden;pointer-events:none;z-index:2}
+#loginScreen .lg-brand>.lt-run{position:absolute;bottom:28px;z-index:1}
+.lt-pv+.hint+.lt-banner{min-height:150px;align-items:flex-start}
+.lt-cv{position:absolute;left:0;top:0;pointer-events:none;z-index:0}
+#loginScreen .lg-brand>.lt-cv{position:absolute;z-index:0}
 .lt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:12px 0}
 .lt-grid button{padding:0;margin:0;background:#fff;color:#243047;border:2px solid #e2e9f3;border-radius:14px;overflow:hidden;font-size:12.5px}
 .lt-grid button[aria-pressed="true"]{border-color:#1764c0;box-shadow:0 0 0 3px rgba(23,100,192,.25)}
@@ -4209,19 +4030,122 @@ vinayagar:{name:'Vinayagar Chaturthi',hi:'Happy Vinayagar Chaturthi',sky:'linear
 ayudha:{name:'Ayudha Pooja',hi:'Happy Ayudha Pooja',sky:'linear-gradient(#4a1d05,#a8620a 70%,#e0a42a)',acc:'#8a4300',top:garland,ground:function(){return hill(268,'#3d1d08')+banana(230,1)+banana(570,-1)+kolam(400,245)+lamp(340,262,1.1)+lamp(460,262,1.1)+lamp(400,230,1.4);}}
 };
 function svg(id,box,align,inner){return '<svg id="'+id+'" class="lt-art" viewBox="'+box+'" preserveAspectRatio="'+align+' slice" aria-hidden="true">'+inner+'</svg>';}
-var current={},mq=window.matchMedia('(max-width:760px)');
+var current={},shown='',mq=window.matchMedia('(max-width:760px)');
 function greet(c,t){var d=new Date();return c.greeting||t.hi.replace('{year}',d.getFullYear()+(d.getMonth()===11?1:0));}
+function inRange(c){var d=new Date(),n=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);return !(c.from&&n<c.from)&&!(c.to&&n>c.to);}
+function key(c){return JSON.stringify(c)+inRange(c);}
+function setLogo(){var el=document.querySelector('#loginScreen .login-logo');if(!el)return;
+if(current.logo&&THEMES[current.theme]&&current.theme!=='normal'&&inRange(current))el.innerHTML='<img src="'+current.logo+'" alt="">';
+else el.innerHTML=brandLogoHtml_(BRAND);}
+var FX={christmas:['down','\u2744',['#fff']],newyear:['blink','\u2738',['#ffd35a','#ff6fa5','#6fe3ff']],diwali:['up','\u2726',['#ffd35a','#ffb627','#ff8fc7']],ramzan:['blink','\u2726',['#ffe08a','#fff']],bakrid:['blink','\u2726',['#ffe08a','#fff']],republic:['down','\u25AE',['#ff9933','#fff','#2bd14b']],independence:['down','\u25AE',['#ff9933','#fff','#2bd14b']]};
+function addFx(el,theme,n,speed){var k=SPEED[speed]||1;var f=FX[theme]||['down','\u25CF',['#ffd02b','#ff9f1a','#9be05a']],d=document.createElement('div');d.className='lt-fx '+f[0];d.setAttribute('aria-hidden','true');
+range(n).forEach(function(i){var p=document.createElement('i');p.textContent=f[1];var dur=(3+i%4)*k;p.style.cssText='left:'+((i*37)%97)+'%;top:'+((i*29)%70+5)+'%;color:'+f[2][i%f[2].length]+';font-size:'+(8+i%3*4)+'px;animation-duration:'+dur+'s;animation-delay:-'+(i*.7*k%dur).toFixed(1)+'s';d.appendChild(p);});
+el.appendChild(d);}
+var SPEED={veryslow:2,slow:1.45,normal:1,fast:.7,veryfast:.5},runUid=0;
+function startRunner(ban,t,speed){
+if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+const uid=++runUid,dg='ltdg'+uid,bg='ltbg'+uid,T=9000*(SPEED[speed]||1);
+const r=document.createElement('div');r.style.cssText='position:absolute;bottom:0;z-index:3;text-shadow:none;line-height:0';ban.appendChild(r);
+const limb=(x,y,a,b,l1,l2,c,w)=>{const kx=x+Math.sin(a)*l1,ky=y+Math.cos(a)*l1,fx=kx+Math.sin(b)*l2,fy=ky+Math.cos(b)*l2;
+return `<path d="M${x} ${y}L${kx} ${ky}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round"/><path d="M${kx} ${ky}L${fx} ${fy}" stroke="${c}" stroke-width="${w*.6}" fill="none" stroke-linecap="round"/><circle cx="${fx}" cy="${fy}" r="${w*.45}" fill="#1d120b"/>`;};
+const beast=(x,p,deer)=>{const c=deer?'#a8673a':'#ece3d3',d=deer?'#70401f':'#b3a794';
+const leg=(hx,o,col)=>{const s=Math.sin(p+o);return limb(hx,40,s*.6,s*.6+Math.max(0,Math.cos(p+o))*1.1*(hx<30?1:-1),12,13,col,5.5);};
+return `<g transform="translate(${x} ${Math.sin(p*2)*1.6})">${leg(22,1.6,d)}${leg(54,4.6,d)}
+<path d="M62 30q12 ${2+Math.sin(p)*5} 8 18" stroke="${d}" stroke-width="3" fill="none"/>
+<ellipse cx="40" cy="35" rx="25" ry="${deer?11:13}" fill="url(#${deer?dg:bg})"/>
+${deer?'':'<ellipse cx="30" cy="23" rx="10" ry="8" fill="url(#${bg})"/>'}
+<path d="M24 28L8 ${deer?16:26}L14 ${deer?30:42}L28 42Z" fill="${c}"/>
+<ellipse cx="8" cy="${deer?18:30}" rx="10" ry="6.5" transform="rotate(-20 8 ${deer?18:30})" fill="${c}"/>
+<circle cx="6" cy="${deer?16:28}" r="1.4" fill="#111"/><circle cx="-1" cy="${deer?22:34}" r="2.4" fill="${deer?'#3a2113':'#4a3b30'}"/>
+<path d="${deer?'M11 12q-2-14 8-14M13 3l9 2M9 12q-10-8-6-16M4 2l-7-3':'M8 23q-10-6-6-17M14 23q10-6 8-17'}" stroke="${deer?'#e2c392':'#c4502a'}" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+${leg(26,0,c)}${leg(58,3,c)}</g>`;};
+const wheel=(x,y,R,a)=>`<g transform="translate(${x} ${y}) rotate(${a})"><circle r="${R}" fill="none" stroke="#6b3d1c" stroke-width="4"/>${[0,45,90,135].map(k=>`<path d="M0 ${-R}V${R}" transform="rotate(${k})" stroke="#a36a35" stroke-width="2"/>`).join('')}<circle r="3.5" fill="#d8a657"/></g>`;
+const man=(x,p,shirt,extra)=>{const s=Math.sin(p),b=Math.abs(Math.cos(p))*3;
+const leg=(o,col)=>{const q=Math.sin(p+o);return limb(22,40,-q*.8,-q*.8+.3+Math.max(0,Math.cos(p+o))*1.3,13,13,col,6);};
+const arm=(o,col)=>{const q=Math.sin(p+o);return limb(19,24,q*.9,q*.9-1.4,9,9,col,4.5);};
+return `<g transform="translate(${x} ${-b})">${arm(3.14,'#b5764c')}${leg(3.14,'#1d2a4a')}<path d="M18 21L23 41" stroke="${shirt}" stroke-width="11" stroke-linecap="round"/>
+<circle cx="16" cy="12" r="7.5" fill="#c68658"/><path d="M9 11q2-10 13-6q5 4 1 10q-2-7-14-4Z" fill="#20140c"/>${leg(0,'#2c4170')}${arm(0,'#c68658')}${extra(12+Math.sin(p)*4,26)}</g>`;};
+const spark=(f)=>(x,y)=>`<path d="M${x} ${y}l-9-9" stroke="#999" stroke-width="1.5"/>`+Array.from({length:14},(_,i)=>{const a=i*.45+f*90,l=4+(i*7+f*300)%11;return `<path d="M${x-9} ${y-9}l${Math.cos(a)*l} ${Math.sin(a)*l}" stroke="${i%2?'#ffe27a':'#fff'}" stroke-width="1.2"/>`;}).join('');
+const balloon=(c)=>(x,y)=>`<path d="M${x} ${y}q8-6 6-18" stroke="#eee" fill="none"/><ellipse cx="${x+6}" cy="${y-27}" rx="8" ry="10" fill="${c}"/><ellipse cx="${x+3}" cy="${y-31}" rx="2" ry="3" fill="#fff" opacity=".7"/>`;
+const flag=(x,y)=>`<path d="M${x} ${y+8}V${y-30}" stroke="#ddd" stroke-width="1.6"/><path d="M${x} ${y-30}h20v5h-20Z" fill="#ff9933"/><path d="M${x} ${y-25}h20v5h-20Z" fill="#fff"/><path d="M${x} ${y-20}h20v5h-20Z" fill="#138808"/><circle cx="${x+10}" cy="${y-22.5}" r="2" fill="none" stroke="#0a3a8a"/>`;
+const lantern=(x,y)=>`<path d="M${x} ${y-4}v10" stroke="#e8c15a"/><path d="M${x} ${y+4}l7 6v9l-7 5l-7-5v-9Z" fill="#ffb627" stroke="#8a5a14"/><circle cx="${x}" cy="${y+15}" r="3" fill="#fff3b0"/>`;
+const basket=(x,y)=>`<path d="M${x-8} ${y}h20l-4 10h-12Z" fill="#8a5428"/>`+[[-4,-2],[3,-5],[9,-1],[2,1]].map((q,i)=>`<circle cx="${x+q[0]}" cy="${y+q[1]}" r="4" fill="${i%2?'#ffd02b':'#f7790a'}"/>`).join('');
+const umbrella=(c)=>(x,y)=>`<path d="M${x} ${y+4}V${y-28}" stroke="#e8c15a" stroke-width="2"/><path d="M${x-14} ${y-26}q14-20 28 0Z" fill="${c}" stroke="#ffd02b" stroke-width="2"/>`+[-12,-6,0,6,12].map(k=>`<circle cx="${x+k}" cy="${y-23}" r="1.6" fill="#ffd02b"/>`).join('');
+const auto=(x,p,a)=>`<g transform="translate(${x} ${Math.sin(p*2)*.8})"><path d="M8 52L16 26Q18 14 32 14H62Q72 14 72 30V52Z" fill="#f4b81c"/><path d="M20 28L22 20H38V34H18ZM44 20H62V34H44Z" fill="#233047"/><path d="M8 46H72V54H8Z" fill="#1d2a20"/><path d="M16 17q8 10 16 0t16 0t16 0" stroke="#f7790a" stroke-width="4" fill="none" stroke-dasharray="1 4" stroke-linecap="round"/><path d="M14 24q-10-8-4-18q8 6 6 18" fill="#3f8f2f"/>${wheel(20,56,8,a)}${wheel(60,56,8,a)}</g>`;
+const run=f=>{const p=f*Math.PI*18;let g='',W=230;
+if(t==='christmas'){g=beast(4,p,true)+beast(68,p+1.3,true)+`<path d="M46 34Q110 48 166 40" stroke="#c9a04a" stroke-width="1.5" fill="none"/>
+<g transform="translate(150 ${Math.sin(p)})"><circle cx="42" cy="26" r="8" fill="#e8b48e"/><path d="M34 24q6-18 20-6l-4 6Z" fill="#c4202c"/><circle cx="55" cy="19" r="3" fill="#fff"/><path d="M36 30q6 12 12 0Z" fill="#fff"/><path d="M32 36h22v12H32Z" fill="#c4202c"/><circle cx="66" cy="32" r="12" fill="#2f7a45"/><path d="M14 36q2 18 20 18h34q12-2 10-18l-10 8H26Z" fill="#a3161f"/><path d="M14 60h60q10 0 10-10M26 54v6M62 54v6" stroke="#e0b95a" stroke-width="3" fill="none"/></g>`;W=240;}
+else if(t==='pongal'){g=beast(4,p,false)+beast(30,p+2,false)+`<path d="M60 36L120 44" stroke="#6b3d1c" stroke-width="3.5"/><g transform="translate(108 ${Math.sin(p*2)*.8})"><path d="M10 34h66l-6 14H16Z" fill="#8a5428"/><path d="M14 34q4-26 30-22q28-8 30 22Z" fill="#e0b23a"/><path d="M24 32l6-16M38 32V12M52 32l6-18M64 32l4-12" stroke="#a9791c" stroke-width="2"/>${wheel(44,49,15,-f*1600)}</g>`;W=195;}
+else if(t==='ayudha'){g=auto(4,p,-f*2200)+auto(100,p+1,-f*2200);W=190;}
+else{const cs={newyear:['#e5484d','#1aa37a','#8b5cf6'],diwali:['#f59e0b','#d6336c','#2563eb'],republic:['#f1f5f9','#ff9933','#138808'],independence:['#ff9933','#f1f5f9','#138808'],ramzan:['#e8edf2','#1f9d8a','#c9a227'],bakrid:['#f4f1e8','#4f6fd0','#b0563c'],tamilny:['#d6336c','#f4f1e8','#1a7f45'],vinayagar:['#e8590c','#c4202c','#e0a10a']}[t]||['#f59e0b','#d6336c','#2563eb'];
+const prop=i=>t==='newyear'?balloon(['#ffd35a','#ff6fa5','#6fe3ff'][i]):t==='republic'||t==='independence'?flag:t==='ramzan'||t==='bakrid'?lantern:t==='tamilny'?basket:t==='vinayagar'?umbrella(['#c4202c','#1a7f45','#7c3aed'][i]):spark(f+i*.3);
+g=cs.map((c,i)=>man(i*58+8,p+i*2.1,c,prop(i))).join('');W=185;}
+r.innerHTML=`<svg style="position:static;width:${W}px;height:78px" width="${W}" height="78" viewBox="-6 -12 ${W} 82"><defs><linearGradient id="${dg}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c58450"/><stop offset="1" stop-color="#7a4522"/></linearGradient><linearGradient id="${bg}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#bfb29c"/></linearGradient></defs>${g}</svg>`;
+r.style.left=(ban.clientWidth-f*(ban.clientWidth+W))+'px';};
+let last=0;(function loop(now){if(!ban.isConnected)return;requestAnimationFrame(loop);
+if(now-last<33||!ban.offsetParent)return;last=now;run((now%T)/T);})(performance.now());}
+var SPRITE={};
+function sprite(col){if(SPRITE[col])return SPRITE[col];var c=document.createElement('canvas');c.width=c.height=64;var g=c.getContext('2d'),q=g.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,'rgba('+col+',1)');q.addColorStop(.45,'rgba('+col+',.55)');q.addColorStop(1,'rgba('+col+',0)');g.fillStyle=q;g.fillRect(0,0,64,64);return SPRITE[col]=c;}
+function startFx(host,before,kind,speed){
+if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+var c=document.createElement('canvas');c.className='lt-cv';host.insertBefore(c,before);
+var g=c.getContext('2d'),W=0,H=0,T=5000*(SPEED[speed]||1),last=0;
+function R(i){var x=Math.sin(i*127.1+11.7)*43758.5453;return x-Math.floor(x);}
+function glow(x,y,r,col,a){if(a<=0)return;g.globalAlpha=Math.min(1,a);g.drawImage(sprite(col),x-r,y-r,2*r,2*r);g.globalAlpha=1;}
+function count(n){return Math.round(n*Math.max(.6,Math.min(2.2,W*H/183000)));}
+function potPoint(){var s=host.querySelector('#ltGround')||document.querySelector('#loginScreen #ltGround');if(!s||!s.getScreenCTM||host.className==='lt-pv-top')return {x:W/2,y:H-60};var m=s.getScreenCTM(),b=c.getBoundingClientRect();return {x:400*m.a+m.e-b.left,y:190*m.d+m.f-b.top};}
+function fireworks(t,cols){for(var b=0;b<5;b++){var run=t*.8+b*.2,f=run%1,n=Math.floor(run)*7+b,cx=W*(.08+R(n+3)*.84),cy=40+R(n+9)*H*.34,col=cols[b%cols.length];
+if(f<.25){var u=f/.25,y=H-60+(cy-H+60)*(1-(1-u)*(1-u));for(var k=0;k<9;k++)glow(cx,y+k*6,4.5-k*.35,col,1-k*.11);}
+else{var v=(f-.25)/.75;if(v<.15)glow(cx,cy,90,col,.5*(1-v/.15));
+for(var i=0;i<42;i++){var a=i*2.399,s=38+R(i+b*50)*50;for(var j=0;j<4;j++){var w=Math.max(0,v-j*.028),e=1-Math.pow(1-w,3);glow(cx+Math.cos(a)*s*e,cy+Math.sin(a)*s*e+w*w*55,3.6-j*.6,col,(1-v)*(1-j*.2));}}}}}
+function lamps(t){var n=Math.max(6,Math.round(W/55));for(var i=0;i<n;i++){var x=22+i*(W-44)/(n-1),y=H-40,f=1+.18*Math.sin(t*31+i*2)+.1*Math.sin(t*57+i),tip=x+Math.sin(t*19+i)*2;
+glow(x,y-8,34*f,'255,170,40',.55);g.fillStyle='#9a4420';g.beginPath();g.ellipse(x,y+3,13,7,0,0,Math.PI);g.fill();
+g.fillStyle='#ffcf4a';g.beginPath();g.moveTo(tip,y-19*f);g.quadraticCurveTo(x+7,y-3,x,y+1);g.quadraticCurveTo(x-7,y-3,tip,y-19*f);g.fill();glow(x,y-6,7,'255,255,220',1);}}
+function pieces(t,cols,n,petal){for(var i=0,m=count(n);i<m;i++){var d=R(i),f=(R(i+200)+t*(.25+d*.3))%1,x=R(i+400)*W+Math.sin(t*5+i)*(10+d*22),s=4+d*6;
+g.save();g.translate(x,f*(H+30)-15);g.rotate(t*(3+d*4)+i);g.scale(1,Math.cos(t*(9+d*7)+i));g.globalAlpha=.55+d*.45;g.fillStyle=cols[i%cols.length];g.beginPath();
+if(petal){g.moveTo(0,-s);g.quadraticCurveTo(s*.9,0,0,s);g.quadraticCurveTo(-s*.9,0,0,-s);}else g.rect(-s*.35,-s,s*.7,s*2);g.fill();g.restore();}}
+function rays(t,x,y,a){glow(x,y,170,'255,225,120',a*1.6);g.save();g.translate(x,y);g.rotate(t*.5);for(var i=0;i<12;i++){g.rotate(Math.PI/6);var q=g.createLinearGradient(0,0,0,-210);q.addColorStop(0,'rgba(255,235,150,'+a+')');q.addColorStop(1,'rgba(255,235,150,0)');g.fillStyle=q;g.beginPath();g.moveTo(0,0);g.lineTo(-16,-210);g.lineTo(16,-210);g.fill();}g.restore();}
+function birds(t){for(var i=0;i<6;i++){var x=(t*90+i*26+R(i)*18)%(W+80)-40,y=56+i%3*17+R(i+2)*10,w=Math.sin(t*44+i)*6;g.strokeStyle='rgba(40,15,5,.85)';g.lineWidth=2;g.beginPath();g.moveTo(x-9,y-w);g.quadraticCurveTo(x-4,y-3,x,y);g.quadraticCurveTo(x+4,y-3,x+9,y-w);g.stroke();}}
+var DRAW={
+christmas:function(t){glow(W-18,34,90,'255,244,200',.6);
+for(var i=0,m=count(170);i<m;i++){var d=R(i),f=(R(i+500)+t*(d>.6?.8:.45))%1;glow(R(i+900)*W+Math.sin(t*4+i)*(4+d*12),f*H,(.8+d*d*3.6)*1.8,'255,255,255',.5+d*.5);}
+var n=Math.round(W/15);for(var k=0;k<n;k++)glow(8+k*15,H-58+Math.sin(k*1.9)*14,11,['255,80,80','255,205,70','90,190,255','110,240,140'][k%4],.4+.6*Math.abs(Math.sin(t*9+k)));},
+diwali:function(t){fireworks(t,['255,200,70','255,95,160','100,220,255','150,255,120','255,140,60']);lamps(t);},
+newyear:function(t){fireworks(t,['255,215,90','255,110,170','110,225,255','190,140,255','140,255,170']);pieces(t,['#ffd35a','#ff6fa5','#6fe3ff'],30);},
+republic:function(t){fireworks(t,['255,153,51','255,255,255','40,220,90']);pieces(t,['#ff9933','#ffffff','#18a84a'],55);},
+independence:function(t){fireworks(t,['255,153,51','255,255,255','40,220,90']);pieces(t,['#ff9933','#ffffff','#18a84a'],55);},
+pongal:function(t){var p=potPoint();rays(t,p.x,p.y,.22);
+for(var i=0;i<34;i++){var f=(R(i)+t)%1;glow(p.x+(R(i+40)-.5)*46+Math.sin(f*7+i)*16*f,p.y-12-f*125,6+f*20,'255,255,255',.4*Math.sin(f*3.14));}
+for(var j=0;j<22;j++){var u=(R(j+80)+t*1.6)%1,s=j%2?1:-1;glow(p.x+s*(14+u*26*R(j+7)+8),p.y-4-Math.sin(u*3.14)*20+u*u*48,4,'255,252,235',1-u*.6);}birds(t);},
+tamilny:function(t){rays(t,W/2,H-70,.16);pieces(t,['#ffd02b','#9be05a','#ff9f1a','#ffffff'],45,true);birds(t);lamps(t);},
+vinayagar:function(t){glow(W/2,H-70,190,'255,200,90',.35);pieces(t,['#ffc21a','#ff7a0a','#e5383b','#ffd86b'],70,true);lamps(t);},
+ayudha:function(t){rays(t,W/2,H-60,.14);pieces(t,['#ffc21a','#ff7a0a','#ffffff','#5fbf3a'],60,true);lamps(t);},
+ramzan:night,bakrid:night};
+function night(t){glow(W*.82,52,95,'255,232,160',.4);
+for(var i=0,m=count(70);i<m;i++){var x=R(i)*W,y=R(i+300)*H*.8,a=Math.abs(Math.sin(t*3+i));glow(x,y,2+R(i+7)*3,'255,245,200',a);if(i%9===0&&a>.7){g.fillStyle='rgba(255,250,225,'+a+')';g.fillRect(x-7,y-.5,14,1);g.fillRect(x-.5,y-7,1,14);}}
+var s=(t*.45)%1;if(s<.35)for(var k=0;k<18;k++)glow(W*.05+s*W*2-k*7,40+s*H*.6-k*3,3.5-k*.15,'255,250,220',(1-k/18)*(1-s/.35));
+for(var j=0;j<7;j++){var f=(R(j+20)+t*(.09+R(j)*.06))%1,lx=R(j+60)*W+Math.sin(t*2+j)*14,ly=H+30-f*(H+70),z=.6+R(j+90)*.7;
+glow(lx,ly,30*z,'255,160,50',.6);g.fillStyle='rgba(255,180,70,.95)';g.beginPath();g.moveTo(lx-9*z,ly-11*z);g.quadraticCurveTo(lx,ly-17*z,lx+9*z,ly-11*z);g.lineTo(lx+6*z,ly+10*z);g.lineTo(lx-6*z,ly+10*z);g.fill();glow(lx,ly+5*z,9*z,'255,250,200',1);}}
+function draw(t){if(host.clientWidth!==W||host.clientHeight!==H){W=c.width=host.clientWidth;H=c.height=host.clientHeight;}
+if(!W||!H||!DRAW[kind])return;g.clearRect(0,0,W,H);DRAW[kind](t);}
+c.ltDraw=draw;
+(function loop(now){if(!c.isConnected)return;requestAnimationFrame(loop);
+if(now-last<33||!c.offsetParent||window.LT_HOLD)return;last=now;draw(now/T);})(performance.now());}
 function paint(c){
-c=c||{};current=c;
+c=c||{};current=c;shown=key(c);
+if(!inRange(c))c=Object.assign({},c,{theme:'normal'});
+setLogo();
 var a=THEMES[c.theme],on=!!(c.after&&a&&c.theme!=='normal'),body=document.body;
-document.querySelectorAll('.lt-banner').forEach(function(e){e.remove();});
+document.querySelectorAll('.lt-banner,.lt-fx').forEach(function(e){e.remove();});
 body.classList.toggle('lt-after',on);
 if(on){body.style.setProperty('--asky',a.sky);body.style.setProperty('--aacc',a.acc);
 var ban=document.createElement('div'),txt=document.createElement('b');ban.className='lt-banner';
 ban.innerHTML='<svg viewBox="200 60 400 240" preserveAspectRatio="xMidYMax slice" aria-hidden="true">'+a.ground()+'</svg>';
-txt.textContent=greet(c,a);ban.insertBefore(txt,ban.firstChild);$('appMessage').parentNode.insertBefore(ban,$('appMessage'));}
+txt.textContent=greet(c,a);ban.insertBefore(txt,ban.firstChild);$('appMessage').parentNode.insertBefore(ban,$('appMessage'));
+addFx(ban,c.theme,18,c.speed);startRunner(ban,c.theme,c.speed);var bar=document.querySelector('#appScreen .topbar');
+if(bar){if(getComputedStyle(bar).position==='static')bar.style.position='relative';addFx(bar,c.theme,14,c.speed);}}
 var t=THEMES[c.theme],screen=$('loginScreen'),brand=screen.querySelector('.lg-brand');
-screen.querySelectorAll('.lt-art,.lt-greet,.lt-bit').forEach(function(e){e.remove();});
+screen.querySelectorAll('.lt-art,.lt-greet,.lt-run,#loginScreen .lt-cv').forEach(function(e){e.remove();});
 if(!t||c.theme==='normal'){screen.removeAttribute('data-lt');return;}
 screen.setAttribute('data-lt',c.theme);
 screen.style.setProperty('--sky',t.sky);screen.style.setProperty('--acc',t.acc);
@@ -4229,7 +4153,8 @@ screen.style.setProperty('--sky',t.sky);screen.style.setProperty('--acc',t.acc);
 var g=document.createElement('p');g.className='lt-greet';
 g.textContent=greet(c,t);
 brand.insertBefore(g,brand.querySelector('.login-logo'));
-if(t.bit)range(18).forEach(function(i){var b=document.createElement('span'),s=4+i%4*2;b.className='lt-bit';b.style.cssText='left:'+i*5.6+'%;width:'+s+'px;height:'+s+'px;background:'+t.bit+';animation-duration:'+(8+i%5*2)+'s;animation-delay:-'+(i*1.3)+'s';screen.appendChild(b);});
+var lane=document.createElement('div');lane.className='lt-run';(mq.matches?brand:screen).appendChild(lane);startRunner(lane,c.theme,c.speed);
+var phone=mq.matches;startFx(phone?brand:screen,phone?g:null,c.theme,c.speed);
 }
 if(mq.addEventListener)mq.addEventListener('change',function(){paint(current);});
 
@@ -4238,18 +4163,42 @@ var picked='normal',box=document.createElement('div');box.className='panel';
 box.innerHTML='<h2>Festival look</h2><p class="muted">Choose Normal view or a festival.</p>'+
 '<div class="lt-grid">'+Object.keys(THEMES).map(function(k){var t=THEMES[k];
 return '<button type="button" data-k="'+k+'" aria-pressed="false"><span class="lt-thumb" style="background:'+(t.sky||'linear-gradient(135deg,#0f2c5c,#1764c0,#1a9bd4)')+'">'+(t.ground?'<svg viewBox="200 60 400 240" preserveAspectRatio="xMidYMax slice">'+t.ground()+'</svg>':'')+'</span><b>'+t.name+'</b></button>';}).join('')+'</div>'+
+'<h3>Festival date range</h3><p class="muted">Festival look shows only between these dates. Leave both empty to show always.</p>'+
+'<div class="form-grid"><div><label for="ltFrom">From</label><input type="date" id="ltFrom"></div><div><label for="ltTo">To</label><input type="date" id="ltTo"></div></div>'+
+'<label for="ltFile">Login page logo for the festival (optional)</label><input type="file" id="ltFile" accept="image/png,image/jpeg">'+
+'<div class="actions"><button type="button" class="secondary" id="ltNoLogo">Remove festival logo</button></div>'+
 '<label for="ltText">Greeting (optional)</label><input id="ltText" maxlength="60" placeholder="Leave empty to use the festival greeting">'+
 '<label class="tg-row"><span>Also change screens after login</span><input type="checkbox" id="ltAfter" class="sw-in" checked></label>'+
+'<label for="ltSpeed">Animation speed</label><select id="ltSpeed"><option value="veryslow">Very slow</option><option value="slow">Slow</option><option value="normal" selected>Normal</option><option value="fast">Fast</option><option value="veryfast">Very fast</option></select>'+
+'<h3>Preview</h3><div id="ltPv"></div>'+
 '<div class="actions"><button type="button" id="ltSave">Save look</button></div><div id="ltMsg" class="message"></div>';
 $('adminBranding').insertBefore(box,$('adminBranding').firstChild);
+var logo='';
+function read(){return {theme:picked,greeting:$('ltText').value.trim(),after:$('ltAfter').checked,from:$('ltFrom').value,to:$('ltTo').value,logo:logo,speed:$('ltSpeed').value};}
+function preview(){var c=read(),t=THEMES[c.theme],f=c.theme!=='normal';
+var sky=f?t.sky:'linear-gradient(135deg,#0f2c5c,#1764c0)',acc=f?t.acc:'#1764c0';
+var el=$('ltPv');el.innerHTML='<div class="lt-pv"><div class="lt-pv-top" style="background:'+sky+'">'+(f?'<svg viewBox="200 60 400 240" preserveAspectRatio="xMidYMax slice">'+t.ground()+'</svg>':'')+'<div style="position:relative"><em></em><span class="lt-pv-logo"></span><strong></strong></div></div><div class="lt-pv-form"><i></i><i></i><b style="background:'+acc+'">Login</b></div></div>'+(f&&c.after?'<p class="hint">After login</p><div class="lt-banner" style="background:'+t.sky+'"><b></b><svg viewBox="200 60 400 240" preserveAspectRatio="xMidYMax slice">'+t.ground()+'</svg></div>':'')+(f&&!inRange(c)?'<p class="hint">Today is outside the date range, so users see Normal view now.</p>':'');
+el.querySelector('em').textContent=f?greet(c,t):'';el.querySelector('strong').textContent=BRAND.title;
+el.querySelector('.lt-pv-logo').innerHTML=f&&c.logo?'<img src="'+c.logo+'" alt="">':brandLogoHtml_(BRAND);
+var bt=el.querySelector('.lt-banner b');if(bt){bt.textContent=greet(c,t);startRunner(el.querySelector('.lt-banner'),c.theme,c.speed);}
+if(f){var top=el.querySelector('.lt-pv-top');startFx(top,top.lastElementChild,c.theme,c.speed);var pl=document.createElement('div');pl.style.cssText='position:absolute;left:0;right:0;bottom:0;height:84px;overflow:hidden';el.querySelector('.lt-pv-top').appendChild(pl);startRunner(pl,c.theme,c.speed);}}
+box.addEventListener('input',preview);box.addEventListener('change',preview);
+$('ltNoLogo').onclick=function(){logo='';$('ltFile').value='';preview();showMessage('Logo removed. Tap Save look to apply.','ok','ltMsg');};
+$('ltFile').onchange=function(){var file=this.files[0];if(!file)return;var img=new Image();
+img.onload=function(){var cv=document.createElement('canvas');cv.width=cv.height=128;var k=Math.min(128/img.width,128/img.height),w=img.width*k,h=img.height*k;cv.getContext('2d').drawImage(img,(128-w)/2,(128-h)/2,w,h);URL.revokeObjectURL(img.src);var out=cv.toDataURL('image/png');
+if(out.length>40000){showMessage('\u2716 Please use a simpler logo.','error','ltMsg');return;}logo=out;preview();showMessage('Logo ready. Tap Save look.','ok','ltMsg');};
+img.onerror=function(){showMessage('\u2716 That file could not be read as an image.','error','ltMsg');};
+img.src=URL.createObjectURL(file);};
 function select(k){picked=THEMES[k]?k:'normal';box.querySelectorAll('[data-k]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-k')===picked);});}
-box.querySelector('.lt-grid').onclick=function(e){var b=e.target.closest('[data-k]');if(b)select(b.getAttribute('data-k'));};
-$('ltSave').onclick=async function(){showMessage('Saving...','ok','ltMsg');try{var r=await api('saveLoginTheme',{theme:picked,greeting:$('ltText').value.trim(),after:$('ltAfter').checked});applyBranding(r.branding);showMessage('\u2714 '+r.message,'ok','ltMsg');}catch(e){showMessage('\u2716 '+e.message,'error','ltMsg');}};
+box.querySelector('.lt-grid').onclick=function(e){var b=e.target.closest('[data-k]');if(b){select(b.getAttribute('data-k'));preview();}};
+$('ltSave').onclick=async function(){showMessage('Saving...','ok','ltMsg');try{var r=await api('saveLoginTheme',read());applyBranding(r.branding);showMessage('\u2714 '+r.message,'ok','ltMsg');}catch(e){showMessage('\u2716 '+e.message,'error','ltMsg');}};
 
 var apply=window.applyBranding;
-window.applyBranding=function(b){apply(b);if(b){var n=b.loginTheme||{};if(JSON.stringify(n)!==JSON.stringify(current))paint(n);}};
+window.applyBranding=function(b){apply(b);if(b){var n=b.loginTheme||{};if(key(n)!==shown)paint(n);else setLogo();}};
+function check(){if(!document.hidden)apiWithoutToken('getBranding').then(function(b){applyBranding(b);}).catch(function(){});}
+document.addEventListener('visibilitychange',check);setInterval(check,300000);
 var render=window.renderBranding;
-window.renderBranding=async function(){await render();try{var c=(await apiWithoutToken('getBranding')).loginTheme||{};select(c.theme);$('ltText').value=c.greeting||'';$('ltAfter').checked=c.after!==false;}catch(e){showMessage('\u2716 '+e.message,'error','ltMsg');}};
+window.renderBranding=async function(){await render();try{var c=(await apiWithoutToken('getBranding')).loginTheme||{};select(c.theme);$('ltText').value=c.greeting||'';$('ltAfter').checked=c.after!==false;$('ltFrom').value=c.from||'';$('ltTo').value=c.to||'';$('ltSpeed').value=c.speed||'normal';logo=c.logo||'';preview();}catch(e){showMessage('\u2716 '+e.message,'error','ltMsg');}};
 try{paint((JSON.parse(localStorage.getItem('hospitalBranding')||'null')||{}).loginTheme);}catch(e){}
 apiWithoutToken('getBranding').then(function(b){applyBranding(b);}).catch(function(){});
 })();
