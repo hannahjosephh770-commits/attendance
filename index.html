@@ -4219,6 +4219,10 @@ apiWithoutToken('getBranding').then(function(b){applyBranding(b);}).catch(functi
 })();
 </script>
 <style>
+/* festival box: Dashboard only, curved edge */
+.admin-content:has(>#empDashboard.hidden)>.lt-banner,.admin-content:has(>#adminDashboard.hidden)>.lt-banner{display:none!important}
+body.lt-after #appScreen .lt-banner{margin:6px -12px 10px;border-radius:18px}
+.lt-after #appScreen .lt-banner>div:not([class]){bottom:12px!important}
 /* ===== BIRTHDAY WISH ===== */
 #bdayWish{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;background:rgba(25,12,55,.82);overflow:hidden}
 #bdayWish i{position:absolute;top:100%;animation:bdUp linear infinite;pointer-events:none}
@@ -4249,10 +4253,14 @@ w.onclick=function(e){if(e.target===w||e.target.tagName==='BUTTON')close();};
 timer=setTimeout(close,12000);
 }
 var load=window.loadDashboard;
-window.loadDashboard=function(){
-if(typeof currentUser!=='undefined'&&currentUser&&currentUser.birthdayToday){currentUser.birthdayToday=false;show(currentUser.name);}
-return load.apply(this,arguments);
-};
+function check(){
+if(typeof currentUser==='undefined'||!currentUser||currentUser.role!=='employee')return;
+if(!(currentUser.birthdayToday||(employeeData&&employeeData.birthdayToday)))return;
+var key=String(token).slice(-24);
+try{if(localStorage.getItem('ha_bday')===key)return;localStorage.setItem('ha_bday',key);}catch(e){}
+currentUser.birthdayToday=false;show(currentUser.name);
+}
+window.loadDashboard=async function(){var r=await load.apply(this,arguments);check();return r;};
 var out=window.logout;
 window.logout=function(){close();return out.apply(this,arguments);};
 })();
