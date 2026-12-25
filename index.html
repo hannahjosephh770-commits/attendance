@@ -2745,7 +2745,7 @@ function buildNav(role){
   var chips=pb.querySelector('.pb-chips');
   groups.forEach(function(g){g.items.forEach(function(id){var b=tabBtn(area,id);if(!b)return;var lb=labelOf(b);var c=document.createElement('button');c.type='button';c.className='pb-chip';c.setAttribute('data-go',id);c.innerHTML=lb.ico+' '+lb.txt;c.addEventListener('click',function(){b.click();});chips.appendChild(c);});});
   pb.querySelector('.pb-home').addEventListener('click',function(){goHome(role);});
-  content.insertBefore(pb,content.firstChild);
+  var fb=content.querySelector(':scope>.lt-banner');content.insertBefore(pb,fb?fb.nextSibling:content.firstChild);
  }
  /* quick access tiles */
  var dash=$(role==='employee'?'empDashboard':'adminDashboard');
