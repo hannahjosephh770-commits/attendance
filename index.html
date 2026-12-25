@@ -4155,6 +4155,7 @@ document.querySelectorAll('#appScreen .admin-content').forEach(function(area){
 var ban=document.createElement('div'),txt=document.createElement('b');ban.className='lt-banner';
 ban.innerHTML='<svg viewBox="200 40 400 260" preserveAspectRatio="xMidYMax meet" aria-hidden="true">'+a.ground()+'</svg>';
 txt.textContent=greet(c,a);ban.insertBefore(txt,ban.firstChild);area.insertBefore(ban,area.firstChild);
+if(c.theme==='christmas')ban.classList.add('lt-santa');
 if(c.theme==='christmas')startFx(ban,txt,'snow',c.speed);else addFx(ban,c.theme,18,c.speed);startRunner(ban,c.theme,c.speed);});
 var bar=document.querySelector('#appScreen .topbar');
 if(bar){if(getComputedStyle(bar).position==='static')bar.style.position='relative';if(c.theme==='christmas')startFx(bar,bar.firstChild,'snow',c.speed);else addFx(bar,c.theme,14,c.speed);}}
@@ -4221,7 +4222,7 @@ apiWithoutToken('getBranding').then(function(b){applyBranding(b);}).catch(functi
 <style>
 /* festival box: Dashboard only, curved edge */
 .admin-content:has(>#empDashboard.hidden)>.lt-banner,.admin-content:has(>#adminDashboard.hidden)>.lt-banner{display:none!important}
-body.lt-after #appScreen .lt-banner{margin:6px -12px 10px;border-radius:18px}
+body.lt-after #appScreen .lt-banner{margin:6px -12px 10px;border-radius:18px;min-height:150px}@media(min-width:901px){body.lt-after #appScreen .lt-banner{min-height:170px}}body.lt-after #appScreen .lt-banner.lt-santa>.lt-run{left:-21.4%;right:-21.4%;transform:scale(.7);transform-origin:50% 100%}
 .lt-after #appScreen .lt-banner>div:not([class]){bottom:12px!important}
 /* ===== BIRTHDAY WISH ===== */
 #bdayWish{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;background:rgba(25,12,55,.82);overflow:hidden}
