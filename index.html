@@ -1038,6 +1038,7 @@ body.offline-mode #empAttendance>.panel:not(#markPanel):not(#oqPanel){display:no
 <div><label>Name</label><input id="employeeName" placeholder="Enter full name"></div>
 <div><label>Email</label><input id="employeeEmail" placeholder="Enter email"></div>
 <div><label>Phone</label><input id="employeePhone" placeholder="Enter phone number"></div>
+<div><label>Date of birth</label><input type="date" id="employeeDob"></div>
 <div><label>Hospital</label><select id="employeeHospital" onchange="empHospitalChanged()"><option value="">Select hospital</option></select><input id="employeeHospitalNew" class="hidden" placeholder="Type new hospital name" style="margin-top:8px"></div>
 <div><label>Active</label><select id="employeeActive"><option value="true">Yes</option><option value="false">No</option></select></div>
 <div id="newEmployeePasswordWrap"><label>Initial Password (min 10 chars)</label><input type="password" id="employeePassword" placeholder="Password"></div>
@@ -2001,9 +2002,9 @@ var _ar=document.getElementById('adminSideRole');if(_ar)_ar.textContent='Admin';
 /* EMPLOYEE MANAGEMENT */
 function renderEmployees(){if(!adminData)return;const q=(document.getElementById('employeeSearch').value||'').toLowerCase();const employees=(adminData.employees||[]).filter(e=>[e.Username,e.Name,e.Email,e.Phone,e.Hospital].join(' ').toLowerCase().includes(q));document.getElementById('adminEmployeeTable').innerHTML=tableHtml(['Username','Name','Email','Phone','Hospital','Photo','Password','Profile','Actions'],employees.map(e=>[esc(e.Username),esc(e.Name),esc(e.Email),esc(e.Phone),esc(e.Hospital),e.PhotoURL?'<span class="status Approved">Yes</span>':'<span class="status">No</span>',esc(e.PlainPassword||'-'),e.ProfileUpdatedAt?'<span class="status Approved">Updated</span>':'<span class="status">Not Updated</span>','<button class="secondary" onclick="editEmployee(\''+esc(e.EmployeeID)+'\')">Edit</button> <button class="warning" onclick="changeEmployeePassword(\''+esc(e.EmployeeID)+'\')">Password</button> <button class="danger" onclick="deleteEmployee(\''+esc(e.EmployeeID)+'\')">Delete</button>']));}
 async function deleteEmployee(id){var emp=((adminData&&adminData.employees)||[]).find(function(e){return String(e.EmployeeID)===String(id);});var name=emp?emp.Name:id;if(!confirm('Delete employee "'+name+'"? The employee record is removed permanently. Their attendance, leave and permission history stays in the sheets.'))return;try{await api('deleteEmployee',{employeeId:id});showMessage('Employee deleted.');await loadDashboard();}catch(e){showMessage(e.message,'error');}}
-function editEmployee(id){const e=(adminData.employees||[]).find(x=>String(x.EmployeeID)===String(id));if(!e)return;document.getElementById('editEmployeeId').value=e.EmployeeID;document.getElementById('employeeUsername').value=e.Username||'';document.getElementById('employeeName').value=e.Name||'';document.getElementById('employeeEmail').value=e.Email||'';document.getElementById('employeePhone').value=e.Phone||'';document.getElementById('employeeHospital').value=e.Hospital||'';document.getElementById('employeeActive').value=isActive(e.Active)?'true':'false';document.getElementById('employeePassword').value='';document.getElementById('newEmployeePasswordWrap').classList.add('hidden');document.getElementById('employeeFormTitle').textContent='Edit Employee';document.getElementById('adminEmployees').scrollIntoView({behavior:'smooth'});}
-function clearEmployeeForm(){document.getElementById('editEmployeeId').value='';['employeeUsername','employeeName','employeeEmail','employeePhone','employeeHospital','employeePassword'].forEach(id=>{document.getElementById(id).value='';});document.getElementById('employeeActive').value='true';document.getElementById('newEmployeePasswordWrap').classList.remove('hidden');document.getElementById('employeeFormTitle').textContent='Add Employee';}
-async function saveEmployee(){const id=document.getElementById('editEmployeeId').value;const payload={employeeId:id,username:document.getElementById('employeeUsername').value.trim(),name:document.getElementById('employeeName').value.trim(),email:document.getElementById('employeeEmail').value.trim(),phone:document.getElementById('employeePhone').value.trim(),hospital:document.getElementById('employeeHospital').value.trim(),active:document.getElementById('employeeActive').value==='true'};if(!payload.username||!payload.name){showMessage('Enter employee username and name.','error');return;}if(!id){payload.password=document.getElementById('employeePassword').value;if(payload.password.length<10){showMessage('Initial password must be at least 10 characters.','error');return;}}try{await api('addEmployee',payload);clearEmployeeForm();showMessage(id?'Employee updated.':'Employee added.');await loadDashboard();}catch(e){showMessage(e.message,'error');}}
+function editEmployee(id){const e=(adminData.employees||[]).find(x=>String(x.EmployeeID)===String(id));if(!e)return;document.getElementById('editEmployeeId').value=e.EmployeeID;document.getElementById('employeeUsername').value=e.Username||'';document.getElementById('employeeName').value=e.Name||'';document.getElementById('employeeEmail').value=e.Email||'';document.getElementById('employeePhone').value=e.Phone||'';document.getElementById('employeeDob').value=e.DateOfBirth||'';document.getElementById('employeeHospital').value=e.Hospital||'';document.getElementById('employeeActive').value=isActive(e.Active)?'true':'false';document.getElementById('employeePassword').value='';document.getElementById('newEmployeePasswordWrap').classList.add('hidden');document.getElementById('employeeFormTitle').textContent='Edit Employee';document.getElementById('adminEmployees').scrollIntoView({behavior:'smooth'});}
+function clearEmployeeForm(){document.getElementById('editEmployeeId').value='';['employeeUsername','employeeName','employeeEmail','employeePhone','employeeDob','employeeHospital','employeePassword'].forEach(id=>{document.getElementById(id).value='';});document.getElementById('employeeActive').value='true';document.getElementById('newEmployeePasswordWrap').classList.remove('hidden');document.getElementById('employeeFormTitle').textContent='Add Employee';}
+async function saveEmployee(){const id=document.getElementById('editEmployeeId').value;const payload={employeeId:id,username:document.getElementById('employeeUsername').value.trim(),name:document.getElementById('employeeName').value.trim(),email:document.getElementById('employeeEmail').value.trim(),phone:document.getElementById('employeePhone').value.trim(),dob:document.getElementById('employeeDob').value,hospital:document.getElementById('employeeHospital').value.trim(),active:document.getElementById('employeeActive').value==='true'};if(!payload.username||!payload.name){showMessage('Enter employee username and name.','error');return;}if(!id){payload.password=document.getElementById('employeePassword').value;if(payload.password.length<10){showMessage('Initial password must be at least 10 characters.','error');return;}}try{await api('addEmployee',payload);clearEmployeeForm();showMessage(id?'Employee updated.':'Employee added.');await loadDashboard();}catch(e){showMessage(e.message,'error');}}
 async function changeEmployeePassword(id){const password=prompt('Enter new password (minimum 10 characters):');if(password===null)return;if(password.length<10){showMessage('Password must contain at least 10 characters.','error');return;}try{await api('setEmployeePassword',{employeeId:id,password:password});showMessage('Employee password changed successfully.');await loadDashboard();}catch(e){showMessage(e.message,'error');}}
 /* ADMIN ATTENDANCE AND REQUESTS */
 function populateAdminHospitals(){if(!adminData)return;var select=document.getElementById('adminAttendanceHospital');var empSelect=document.getElementById('adminAttendanceEmployee');var hospitals=[];var empList=(adminData.employees||[]).filter(function(e){return isActive(e.Active);}).sort(function(a,b){return (a.Name||'').localeCompare(b.Name||'');});(adminData.employees||[]).forEach(function(e){if(e.Hospital&&hospitals.indexOf(e.Hospital)===-1)hospitals.push(e.Hospital);});select.innerHTML='<option value="">All Hospitals</option>'+hospitals.map(function(h){return '<option value="'+esc(h)+'">'+esc(h)+'</option>'}).join('');empSelect.innerHTML='<option value="">All Employees</option>'+empList.map(function(e){return '<option value="'+esc(e.EmployeeID)+'">'+esc(e.Name)+'</option>'}).join('');}
@@ -3981,7 +3982,9 @@ body.lt-after .fest-banner,body.lt-after #festFall{display:none!important}
 @keyframes ltUp{from{top:110%;opacity:1}to{top:-20%;opacity:.3}}
 @keyframes ltBlink{0%,100%{transform:scale(.3);opacity:0}50%{transform:scale(1.3);opacity:1}}
 @media(prefers-reduced-motion:reduce){.lt-fx{display:none}}
-.lt-after #appScreen .lt-banner{min-height:160px;align-items:flex-start}
+.lt-after #appScreen .lt-banner{min-height:210px;align-items:flex-start;margin:6px 0 10px;padding:10px 14px}
+@media(max-width:900px){.lt-after #appScreen .lt-banner b{font-size:28px;max-width:85%}}
+@media(min-width:901px){.lt-after #appScreen .lt-banner{min-height:230px}}
 .lt-run{position:absolute;left:0;right:0;bottom:6px;height:100px;overflow:hidden;pointer-events:none;z-index:2}
 #loginScreen .lg-brand>.lt-run{position:absolute;bottom:28px;z-index:1}
 .lt-pv+.hint+.lt-banner{min-height:150px;align-items:flex-start}
@@ -3990,6 +3993,10 @@ body.lt-after .fest-banner,body.lt-after #festFall{display:none!important}
 @media(min-width:901px){#loginScreen>.lt-run{height:140px}}
 @media(min-width:901px){.lt-banner b{font-size:30px}}
 .lt-banner>.lt-cv,.topbar>.lt-cv{position:absolute;z-index:2}
+@media(max-width:768px){
+body.lt-after #appScreen .admin-content{width:calc(100% + 20px);max-width:none;margin-left:-10px;margin-right:-10px;padding-left:20px;padding-right:20px}
+body.lt-after #appScreen .lt-banner{margin:0 -20px 10px;border-radius:0}
+}
 .lt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:12px 0}
 .lt-grid button{padding:0;margin:0;background:#fff;color:#243047;border:2px solid #e2e9f3;border-radius:14px;overflow:hidden;font-size:12.5px}
 .lt-grid button[aria-pressed="true"]{border-color:#1764c0;box-shadow:0 0 0 3px rgba(23,100,192,.25)}
@@ -4047,7 +4054,7 @@ el.appendChild(d);}
 var SPEED={veryslow:2,slow:1.45,normal:1,fast:.7,veryfast:.5},runUid=0;
 function startRunner(ban,t,speed){
 if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-const big=window.innerWidth>900&&!(ban.closest&&ban.closest('#ltPv'))?1.5:1,uid=++runUid,dg='ltdg'+uid,bg='ltbg'+uid,T=9000*(SPEED[speed]||1);
+const wide=window.innerWidth>900&&!(ban.closest&&ban.closest('#ltPv')),big=ban.classList&&ban.classList.contains('lt-banner')?(wide?1.7:1.25):(wide?1.5:1),uid=++runUid,dg='ltdg'+uid,bg='ltbg'+uid,T=9000*(SPEED[speed]||1);
 const r=document.createElement('div');r.style.cssText='position:absolute;bottom:0;z-index:3;text-shadow:none;line-height:0';ban.appendChild(r);
 const limb=(x,y,a,b,l1,l2,c,w)=>{const kx=x+Math.sin(a)*l1,ky=y+Math.cos(a)*l1,fx=kx+Math.sin(b)*l2,fy=ky+Math.cos(b)*l2;
 return `<path d="M${x} ${y}L${kx} ${ky}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round"/><path d="M${kx} ${ky}L${fx} ${fy}" stroke="${c}" stroke-width="${w*.6}" fill="none" stroke-linecap="round"/><circle cx="${fx}" cy="${fy}" r="${w*.45}" fill="#1d120b"/>`;};
@@ -4209,6 +4216,45 @@ var render=window.renderBranding;
 window.renderBranding=async function(){await render();try{var c=(await apiWithoutToken('getBranding')).loginTheme||{};select(c.theme);$('ltText').value=c.greeting||'';$('ltAfter').checked=c.after!==false;$('ltFrom').value=c.from||'';$('ltTo').value=c.to||'';$('ltSpeed').value=c.speed||'normal';logo=c.logo||'';preview();}catch(e){showMessage('\u2716 '+e.message,'error','ltMsg');}};
 try{paint((JSON.parse(localStorage.getItem('hospitalBranding')||'null')||{}).loginTheme);}catch(e){}
 apiWithoutToken('getBranding').then(function(b){applyBranding(b);}).catch(function(){});
+})();
+</script>
+<style>
+/* ===== BIRTHDAY WISH ===== */
+#bdayWish{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;background:rgba(25,12,55,.82);overflow:hidden}
+#bdayWish i{position:absolute;top:100%;animation:bdUp linear infinite;pointer-events:none}
+#bdayWish i.bl{width:46px;height:58px;border-radius:50%}
+#bdayWish i.bl::after{content:'';position:absolute;left:22px;top:57px;width:1px;height:48px;background:#ddd}
+#bdayWish i.cf{top:-20px;width:6px;height:12px;animation-name:bdDown}
+@keyframes bdUp{to{transform:translate(20px,calc(-100vh - 140px))}}
+@keyframes bdDown{to{transform:translateY(105vh) rotate(720deg)}}
+.bd-card{position:relative;z-index:1;background:#fff;border-radius:20px;padding:26px 22px;width:min(82vw,330px);text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.bd-card div{font-size:44px}.bd-card h2{margin:6px 0;color:#8a1f5c}.bd-card p{margin:6px 0 16px}
+@media(prefers-reduced-motion:reduce){#bdayWish i{display:none}}
+</style>
+<script>
+/* ===== BIRTHDAY WISH ===== */
+(function(){
+var timer=null;
+function close(){clearTimeout(timer);var e=document.getElementById('bdayWish');if(e)e.remove();}
+function show(name){
+close();
+var w=document.createElement('div'),colors=['#ffd35a','#ff6fa5','#6fe3ff','#8ee06a','#ff8a4c'];w.id='bdayWish';w.setAttribute('role','dialog');
+for(var k=0;k<50;k++){var p=document.createElement('i'),bl=k<14;p.className=bl?'bl':'cf';
+p.style.cssText='left:'+((k*(bl?29:37))%96)+'%;background:'+(bl?'radial-gradient(circle at 32% 30%,#fff,'+colors[k%5]+' 32%)':colors[k%5])+';animation-duration:'+(bl?6+k%5:3+k%4)+'s;animation-delay:-'+(k*.53%6).toFixed(2)+'s';w.appendChild(p);}
+var card=document.createElement('div');card.className='bd-card';
+card.innerHTML='<div>&#127874;</div><h2>Happy Birthday!</h2><h3></h3><p>Best wishes from all of us.</p><button type="button">Thank you</button>';
+card.querySelector('h3').textContent=name||'';
+w.appendChild(card);document.body.appendChild(w);
+w.onclick=function(e){if(e.target===w||e.target.tagName==='BUTTON')close();};
+timer=setTimeout(close,12000);
+}
+var load=window.loadDashboard;
+window.loadDashboard=function(){
+if(typeof currentUser!=='undefined'&&currentUser&&currentUser.birthdayToday){currentUser.birthdayToday=false;show(currentUser.name);}
+return load.apply(this,arguments);
+};
+var out=window.logout;
+window.logout=function(){close();return out.apply(this,arguments);};
 })();
 </script>
 </body>
