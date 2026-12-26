@@ -795,6 +795,7 @@ body.offline-mode #empAttendance>.panel:not(#markPanel):not(#oqPanel){display:no
 <button type="button" id="takePhotoBtn" class="secondary" style="width:100%" onclick="takeAttendancePhoto()">&#128247; Take Photo</button>
 <div id="photoStatus" class="hint">No photo taken yet. Only the camera can be used.</div>
 <img id="photoPreview" class="photo-preview hidden" alt="Preview">
+<div id="empAttRadius" class="livebox"></div>
 <p id="locationStatus" class="hint">Location will be captured automatically.</p>
 <div id="attendanceUnlockStatus" class="hint" style="margin-bottom:10px"></div>
 <div class="actions">
@@ -1528,7 +1529,7 @@ function statusBadge(status){const s=String(status||'');return '<span class="sta
 function tableHtml(headers,rows){if(!rows||!rows.length){return '<div class="empty">No records found.</div>';}return '<div class="table-wrap"><table><thead><tr>'+headers.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map((v,i)=>'<td data-label="'+esc(headers[i]||'')+'">'+(v==null?'':v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';}
 /* LOGIN */
 async function login(){const username=document.getElementById('loginUsername').value.trim();const password=document.getElementById('loginPassword').value;if(!username||!password){showMessage('Enter username and password.','error','loginMessage');return;}setBusy('loginButton',true,'Logging in...');try{const deviceIp=await Promise.race([devIp_(),new Promise(function(r){setTimeout(function(){r(DEV_IP_||'');},800);})]);
-const result=await apiWithoutToken('login',{username,password,deviceId:devId_(),deviceLabel:devLabel_(),deviceIp:deviceIp});token=result.token;currentUser=result.user;localStorage.setItem('hospitalAttendanceToken',token);try{localStorage.setItem('ha_last_user',username);}catch(e){}document.getElementById('loginScreen').classList.add('hidden');document.getElementById('appScreen').classList.remove('hidden');document.getElementById('userDisplay').textContent=currentUser.name+' ('+currentUser.role+')';showToast('Login Successful for '+currentUser.name,'ok');startSessionMonitoring();loadDashboard();}catch(e){showMessage(e.message,'error','loginMessage');}finally{setBusy('loginButton',false);}}
+const result=await apiWithoutToken('login',{username,password,deviceId:devId_(),deviceLabel:devLabel_(),deviceIp:deviceIp});token=result.token;currentUser=result.user;window.PRE_=result.data||null;localStorage.setItem('hospitalAttendanceToken',token);try{localStorage.setItem('ha_last_user',username);}catch(e){}document.getElementById('loginScreen').classList.add('hidden');document.getElementById('appScreen').classList.remove('hidden');document.getElementById('userDisplay').textContent=currentUser.name+' ('+currentUser.role+')';showToast('Login Successful for '+currentUser.name,'ok');startSessionMonitoring();loadDashboard();}catch(e){showMessage(e.message,'error','loginMessage');}finally{setBusy('loginButton',false);}}
 async function logout(idle){idle=(idle===true);const oldToken=token;stopSessionMonitoring();token='';currentUser=null;employeeData=null;adminData=null;localStorage.removeItem('hospitalAttendanceToken');try{if(oldToken)await gasCall_('logout',{token:oldToken,idle:idle,trackToken:(trackToken||window.__tt||'')});}catch(e){}document.getElementById('appScreen').classList.add('hidden');document.getElementById('loginScreen').classList.remove('hidden');document.getElementById('loginPassword').value='';document.getElementById('loginMessage').classList.remove('show');}
 async function restoreSession(){const saved=localStorage.getItem('hospitalAttendanceToken');if(!saved)return;token=saved;try{const result=await api('bootstrap');currentUser=result.user;document.getElementById('loginScreen').classList.add('hidden');document.getElementById('appScreen').classList.remove('hidden');document.getElementById('userDisplay').textContent=currentUser.name+' ('+currentUser.role+')';startSessionMonitoring();loadDashboard();}catch(e){token='';if(e&&e.net)return;localStorage.removeItem('hospitalAttendanceToken');}}
 window.addEventListener('online',function(){try{if(!currentUser&&!window.OFFLINE_SESSION&&localStorage.getItem('hospitalAttendanceToken'))restoreSession();}catch(e){}});
@@ -1536,7 +1537,7 @@ function startSessionMonitoring(){lastActivity=Date.now();['click','keydown','mo
 window.AUTO_RESET=false;function recordActivity(){if(token&&window.AUTO_RESET)lastActivity=Date.now();}
 function stopSessionMonitoring(){clearInterval(keepAliveTimer);clearInterval(idleTimer);keepAliveTimer=null;idleTimer=null;['click','keydown','mousemove','touchstart','scroll'].forEach(eventName=>{document.removeEventListener(eventName,recordActivity);});}
 /* LOAD DASHBOARD */
-async function loadDashboard(){if(currentUser.role==='employee'){document.getElementById('employeeArea').classList.remove('hidden');document.getElementById('adminArea').classList.add('hidden');}else{document.getElementById('adminArea').classList.remove('hidden');document.getElementById('employeeArea').classList.add('hidden');}document.getElementById('loading').classList.remove('hidden');try{if(currentUser.role==='employee'){employeeData=await api('myData');renderEmployee();syncLocationTrackingFromData();}else{adminData=await api('adminData');renderAdmin();}}catch(e){showMessage(e.message,'error');}finally{document.getElementById('loading').classList.add('hidden');}}
+async function loadDashboard(){if(currentUser.role==='employee'){document.getElementById('employeeArea').classList.remove('hidden');document.getElementById('adminArea').classList.add('hidden');}else{document.getElementById('adminArea').classList.remove('hidden');document.getElementById('employeeArea').classList.add('hidden');}document.getElementById('loading').classList.remove('hidden');try{if(currentUser.role==='employee'){if(window.empLiveWarm)empLiveWarm();employeeData=window.PRE_||await api('myData');window.PRE_=null;renderEmployee();syncLocationTrackingFromData();if(!document.getElementById('empLocation').classList.contains('hidden'))renderEmployeeLocation();if(!document.getElementById('empAttendance').classList.contains('hidden')&&window.empLiveStart)empLiveStart();}else{adminData=window.PRE_||await api('adminData');window.PRE_=null;renderAdmin();}}catch(e){showMessage(e.message,'error');}finally{document.getElementById('loading').classList.add('hidden');}}
 async function refreshData(){await loadDashboard();showMessage('Dashboard refreshed.');}
 function showTab(id,button){document.querySelectorAll('.tab-panel').forEach(el=>el.classList.add('hidden'));const target=document.getElementById(id);if(target)target.classList.remove('hidden');const area=button.closest('#employeeArea,#adminArea');if(area){area.querySelectorAll('.tab').forEach(el=>el.classList.remove('active'));button.classList.add('active');}if(id==='empMonthly')renderEmployeeReport();if(id==='empProfile')renderProfile();if(id==='empLocation')renderEmployeeLocation();if(id==='empAttendance')renderEmpAttendanceRequests();
 if(id==='empRequests')renderEmpRequests();
@@ -1912,7 +1913,11 @@ await loadDashboard();
 }catch(e){showToast(e.message,'error');}
 finally{isBusy=false;setBusy(buttonId,false);}
 }
-function getCurrentLocation(){return new Promise((resolve,reject)=>{navigator.geolocation.getCurrentPosition(resolve,error=>{let message='Unable to get location.';if(error.code===1)message='Location permission denied. Allow location access.';if(error.code===2)message='Location unavailable. Try again.';if(error.code===3)message='Location request timed out. Try again.';reject(new Error(message));},{enableHighAccuracy:true,timeout:20000,maximumAge:0});});}
+/* Waits for an accurate GPS fix (30 m or better); after 12 s uses the best one received. */
+function getCurrentLocation(){return new Promise((resolve,reject)=>{let best=null,done=false,code=3,id=null;const start=Date.now();
+const finish=()=>{if(done)return;done=true;clearTimeout(soft);clearTimeout(hard);if(id!==null)navigator.geolocation.clearWatch(id);if(best){resolve(best);return;}let message='Unable to get location.';if(code===1)message='Location permission denied. Allow location access.';if(code===2)message='Location unavailable. Try again.';if(code===3)message='Location request timed out. Try again.';reject(new Error(message));};
+const soft=setTimeout(()=>{if(best)finish();},12000),hard=setTimeout(finish,30000);
+id=navigator.geolocation.watchPosition(p=>{if(!best||p.coords.accuracy<best.coords.accuracy)best=p;const h=employeeData&&employeeData.hospitalLocation,inside=h&&haversineDist(best.coords.latitude,best.coords.longitude,h.latitude,h.longitude)+best.coords.accuracy<=h.radius;if(inside||best.coords.accuracy<=30||Date.now()-start>=12000)finish();},err=>{code=err.code;if(err.code===1)finish();},{enableHighAccuracy:true,timeout:20000,maximumAge:0});});}
 function resizePhoto(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{const max=1200;const scale=Math.min(1,max/Math.max(img.width,img.height));const canvas=document.createElement('canvas');canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0,canvas.width,canvas.height);resolve(canvas.toDataURL('image/jpeg',0.78));};img.onerror=()=>reject(new Error('Could not read selected photo.'));img.src=reader.result;};reader.onerror=()=>reject(new Error('Could not load photo.'));reader.readAsDataURL(file);});}
 async function viewPhotos(urls){const modal=document.getElementById('photoModal');const content=document.getElementById('photoModalContent');modal.classList.remove('hidden');content.textContent='Loading photos...';try{var html='';for(var i=0;i<urls.length;i++){var result=await api('photo',{url:urls[i]});html+='<h3 style="margin:5px 0">Photo '+(i+1)+' of '+urls.length+'</h3><img alt="Attendance photo" src="'+result.dataUrl+'" style="margin-bottom:15px">';}content.innerHTML=html;}catch(e){content.textContent=e.message;}}
 function closePhotoModal(event){if(event.target.id==='photoModal')document.getElementById('photoModal').classList.add('hidden');}
@@ -2400,6 +2405,7 @@ var empCurrentLocationMarker=null;
 function renderEmployeeLocation(){
 var info=document.getElementById('empLocationInfo');
 var mapDiv=document.getElementById('empHospitalMap');
+if(!employeeData){info.innerHTML='<div class="empty">Loading your hospital location&hellip;</div>';return;}
 if(!employeeData||!employeeData.hospitalLocation){
 info.innerHTML='<div class="empty">No hospital location has been set for your hospital. Please contact your administrator.</div>';
 if(mapDiv)mapDiv.innerHTML='';
@@ -3136,22 +3142,27 @@ var b=document.getElementById('empLiveBox');
 if(!b){var m=document.getElementById('empHospitalMap');if(!m)return null;b=document.createElement('div');b=document.createElement('div');b.id='empLiveBox';b.className='livebox';m.parentNode.insertBefore(b,m);}
 return b;
 }
-function note(txt,err){var b=box();if(!b)return;b.innerHTML='<div class="live-note'+(err?' err':'')+'">'+txt+'</div>';}
+function att(h){var a=document.getElementById('empAttRadius');if(a)a.innerHTML=h;} /* same status on the Attendance tab */
+function note(txt,err){var b=box();if(!b)return;b.innerHTML='<div class="live-note'+(err?' err':'')+'">'+txt+'</div>';att(b.innerHTML);}
 function fmtTime(){var d=new Date(),h=d.getHours(),ap=h<12?'AM':'PM',h12=h%12||12;function p(n){return (n<10?'0':'')+n;}return p(h12)+':'+p(d.getMinutes())+':'+p(d.getSeconds())+' '+ap;}
 function update(pos){
+/* skip a much weaker reading that arrives just after a good one */
+if(lastPos&&pos.coords.accuracy>30&&pos.coords.accuracy>lastPos.coords.accuracy*2&&pos.timestamp-lastPos.timestamp<15000)return;
 lastPos=pos;
 var loc=employeeData&&employeeData.hospitalLocation;
 var b=box();if(!b||!loc)return;
 var lat=pos.coords.latitude,lng=pos.coords.longitude;
 var hl=parseFloat(loc.latitude),hg=parseFloat(loc.longitude),rad=parseFloat(loc.radius)||0;
 var dist=haversineDist(lat,lng,hl,hg),within=dist<=rad;
+var acc=pos.coords.accuracy,unsure=acc>30&&Math.abs(dist-rad)<=acc;
 b.innerHTML='<div class="live-grid">'
 +'<div class="live-card"><small>Distance from hospital</small><b>'+Math.round(dist)+' m</b></div>'
 +'<div class="live-card"><small>Allowed radius</small><b>'+rad+' m</b></div>'
-+'<div class="live-card '+(within?'in':'out')+'"><small>Status</small><b>'+(within?'Within radius':'Outside radius')+'</b></div></div>'
-+'<div class="live-note">Live &middot; accuracy &plusmn;'+Math.round(pos.coords.accuracy)+' m &middot; updated '+fmtTime()+(within?'':' &middot; Your attendance will need admin approval.')+'</div>';
-var map=empHospitalMapInstance;if(!map)return;
-var col=within?'#168653':'#c93636';
++'<div class="live-card '+(unsure?'':(within?'in':'out'))+'"><small>Status</small><b>'+(unsure?'Checking GPS&hellip;':(within?'Within radius':'Outside radius'))+'</b></div></div>'
++'<div class="live-note">Live &middot; accuracy &plusmn;'+Math.round(pos.coords.accuracy)+' m &middot; updated '+fmtTime()+(unsure?' &middot; GPS is not accurate enough yet. Turn on precise location and move near a window or outdoors.':(within?'':' &middot; Your attendance will need admin approval.'))+'</div>';
+att(b.innerHTML);
+var map=empHospitalMapInstance;if(!map||!map.getContainer().offsetParent)return;
+var col=unsure?'#d98b16':(within?'#168653':'#c93636');
 if(!liveMarker){liveMarker=L.marker([lat,lng],{icon:L.divIcon({className:'',html:'<div style="background:#168653;width:22px;height:22px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 8px rgba(0,0,0,.5)"></div>',iconSize:[22,22],iconAnchor:[11,11]})}).addTo(map).bindTooltip('You',{permanent:true,direction:'top',offset:[0,-12]});}
 else liveMarker.setLatLng([lat,lng]);
 if(liveLine)map.removeLayer(liveLine);
@@ -3159,6 +3170,7 @@ liveLine=L.polyline([[lat,lng],[hl,hg]],{color:col,weight:3,dashArray:'6,8'}).ad
 if(!fitted){fitted=true;map.fitBounds(L.latLngBounds([[lat,lng],[hl,hg]]).pad(0.5),{maxZoom:18});}
 }
 function fail(err){
+if(err.code!==1&&lastPos)return;
 var m='Unable to get your location.';
 if(err.code===1)m='Location permission denied. Allow location access to see your live distance.';
 if(err.code===2)m='Location unavailable. Move to an open area and try again.';
@@ -3168,17 +3180,25 @@ note(m,true);
 window.empLiveStart=function(){
 if(!navigator.geolocation){note('Location is not supported by this browser.',true);return;}
 if(!employeeData||!employeeData.hospitalLocation){return;}
-if(watchId!==null)return;
+if(watchId!==null){if(lastPos)update(lastPos);return;}
 fitted=false;
 note('Getting your live location...');
 setTimeout(function(){if(empHospitalMapInstance)empHospitalMapInstance.invalidateSize();},200);
 watchId=navigator.geolocation.watchPosition(update,fail,{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
+if(lastPos&&Date.now()-lastPos.timestamp<30000)update(lastPos);
+/* quick network-based reading while GPS warms up */
+navigator.geolocation.getCurrentPosition(function(p){if(watchId!==null&&(!lastPos||p.timestamp>lastPos.timestamp))update(p);},function(){},{enableHighAccuracy:false,maximumAge:30000,timeout:10000});
 };
 window.empLiveStop=function(){
 if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null;}
 var map=empHospitalMapInstance;
 if(map){if(liveMarker){map.removeLayer(liveMarker);}if(liveLine){map.removeLayer(liveLine);}}
-liveMarker=null;liveLine=null;lastPos=null;
+liveMarker=null;liveLine=null;att('');
+};
+/* after login, fetch a position in advance (only if already allowed) */
+window.empLiveWarm=function(){
+if(!navigator.geolocation||!navigator.permissions)return;
+navigator.permissions.query({name:'geolocation'}).then(function(r){if(r.state!=='granted')return;navigator.geolocation.getCurrentPosition(function(p){if(!lastPos||p.timestamp>lastPos.timestamp)lastPos=p;},function(){},{enableHighAccuracy:true,maximumAge:10000,timeout:20000});}).catch(function(){});
 };
 window.empLiveCenter=function(){
 var loc=employeeData&&employeeData.hospitalLocation;
@@ -3189,7 +3209,7 @@ empHospitalMapInstance.fitBounds(L.latLngBounds([[lastPos.coords.latitude,lastPo
 var _st=window.showTab;
 window.showTab=function(id){
 var r=_st.apply(this,arguments);
-if(id==='empLocation')empLiveStart();else empLiveStop();
+if(id==='empLocation'||id==='empAttendance')empLiveStart();else empLiveStop();
 return r;
 };
 var _lo=window.logout;
@@ -4282,6 +4302,43 @@ currentUser.birthdayToday=false;show(currentUser.name);
 window.loadDashboard=async function(){var r=await load.apply(this,arguments);check();return r;};
 var out=window.logout;
 window.logout=function(){close();return out.apply(this,arguments);};
+})();
+</script>
+<style>
+@keyframes swL{from{transform:translateX(40px);opacity:.4}}
+@keyframes swR{from{transform:translateX(-40px);opacity:.4}}
+.swipe-l{animation:swL .22s ease-out}.swipe-r{animation:swR .22s ease-out}
+#appScreen{overflow-x:clip}
+@media(prefers-reduced-motion:reduce){.swipe-l,.swipe-r{animation:none}}
+</style>
+<script>
+/* Swipe left / right to open the next / previous tab (side menu order) */
+(function(){
+var x=0,y=0,t=0,ok=false;
+var SKIP='input,textarea,select,.leaflet-container,.admin-sidebar,.modal,.modal-box,.bell-panel,#bottomNav';
+function sideways(el){for(;el&&el!==document.body;el=el.parentElement){if(el.scrollWidth>el.clientWidth+2&&/(auto|scroll)/.test(getComputedStyle(el).overflowX))return true;}return false;}
+document.addEventListener('touchstart',function(e){
+var p=e.touches[0],el=e.target;
+/* the screen edges are left for the phone's own back gesture */
+ok=e.touches.length===1&&!!el.closest('#appScreen')&&!el.closest(SKIP)&&!sideways(el)&&p.clientX>24&&p.clientX<window.innerWidth-24;
+x=p.clientX;y=p.clientY;t=Date.now();
+},{passive:true});
+document.addEventListener('touchend',function(e){
+if(!ok)return;ok=false;
+var p=e.changedTouches[0],dx=p.clientX-x,dy=p.clientY-y;
+if(Date.now()-t>700||Math.abs(dx)<70||Math.abs(dx)<2*Math.abs(dy))return;
+var area=document.querySelector('#employeeArea:not(.hidden),#adminArea:not(.hidden)');
+if(!area)return;
+var tabs=[].filter.call(area.querySelectorAll('.admin-sidebar .tab[data-tab]'),function(b){return !b.classList.contains('hidden')&&b.style.display!=='none';});
+var i=tabs.findIndex(function(b){var s=document.getElementById(b.dataset.tab);return s&&!s.classList.contains('hidden');});
+var b=i<0?null:tabs[i+(dx<0?1:-1)];
+if(!b)return;
+b.click();
+var s=document.getElementById(b.dataset.tab),c=dx<0?'swipe-l':'swipe-r';
+if(!s)return;
+s.classList.remove('swipe-l','swipe-r');void s.offsetWidth;s.classList.add(c);
+s.addEventListener('animationend',function(){s.classList.remove(c);},{once:true});
+},{passive:true});
 })();
 </script>
 </body>
