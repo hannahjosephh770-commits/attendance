@@ -9,6 +9,8 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
 <style>
@@ -1956,7 +1958,7 @@ var y=doc.lastAutoTable.finalY+24;
 doc.setFontSize(13);doc.setTextColor(23,59,112);doc.text('Date Wise Report',40,y);
 var body=d.rows.map(function(r){return [fmtDate(r.date),r.firstIn||'-',{content:r.inMapUrl?'View':'-',url:r.inMapUrl||''},r.lastOut||'-',{content:r.outMapUrl?'View':'-',url:r.outMapUrl||''},r.hours,r.leaveInfo||'-',r.status];});
 doc.autoTable({startY:y+10,head:[['Date','Check In','Check In Map','Check Out','Check Out Map','Hours','Leave / Permission','Status']],body:body,styles:{fontSize:9,cellPadding:4,lineWidth:0.5,lineColor:[180,190,205],halign:'center'},headStyles:{fillColor:[23,59,112],textColor:255,halign:'center'},didDrawCell:function(data){if(data.section==='body'&&(data.column.index===2||data.column.index===4)){var url=data.cell.raw&&data.cell.raw.url;if(url){doc.link(data.cell.x,data.cell.y,data.cell.width,data.cell.height,{url:url});}}}});
-window.open(doc.output('bloburl'),'_blank');
+showPdfPreview_(doc,'Report_'+pdfSafe_(d.name)+'_'+pdfSafe_(d.period)+'.pdf');
 }
 function downloadAllEmployeesReportPDF(){
 if(!reportPDFAllOrder.length){showMessage('Open the report first, then click PDF.','error');return;}
@@ -1989,7 +1991,7 @@ doc.setFontSize(13);doc.setTextColor(23,59,112);doc.text('Date Wise Report',40,y
 var body=d.rows.map(function(r){return [fmtDate(r.date),r.firstIn||'-',{content:r.inMapUrl?'View':'-',url:r.inMapUrl||''},r.lastOut||'-',{content:r.outMapUrl?'View':'-',url:r.outMapUrl||''},r.hours,r.leaveInfo||'-',r.status];});
 doc.autoTable({startY:y+10,head:[['Date','Check In','Check In Map','Check Out','Check Out Map','Hours','Leave / Permission','Status']],body:body,styles:{fontSize:9,cellPadding:4,lineWidth:0.5,lineColor:[180,190,205],halign:'center'},headStyles:{fillColor:[23,59,112],textColor:255,halign:'center'},didDrawCell:function(data){if(data.section==='body'&&(data.column.index===2||data.column.index===4)){var url=data.cell.raw&&data.cell.raw.url;if(url){doc.link(data.cell.x,data.cell.y,data.cell.width,data.cell.height,{url:url});}}}});
 });
-window.open(doc.output('bloburl'),'_blank');
+showPdfPreview_(doc,'Report_All_Employees_'+pdfSafe_(reportPDFPeriod)+'.pdf');
 }
 function reportHtml(title,employee,period,rows,totalMinutes,monthlySalary,hospitalName,employeeId){var html='<div class="report-content"><h2>'+esc(title)+'</h2>';html+='<p><b>Employee Name:</b> '+esc(employee)+'</p>';if(hospitalName)html+='<p><b>Hospital Name:</b> '+esc(hospitalName)+'</p>';html+='<p><b>Period:</b> '+esc(period)+'</p><p><b>Total Working Hours:</b> '+(totalMinutes/60).toFixed(2)+'</p>';if(monthlySalary&&monthlySalary>0){html+=salarySummaryHtml(rows,monthlySalary);}html+='<h3 style="margin-top:20px;color:#173b70">Date Wise Report</h3>'+reportTableHtml(rows);html+='</div>';return html;}
 /* EMPLOYEE REPORT */
@@ -2637,26 +2639,70 @@ var y=doc.lastAutoTable.finalY+24;
 doc.setFontSize(13);doc.setTextColor(23,59,112);doc.text('Date Wise Report',40,y);
 var body=rows.map(function(r){return [fmtDate(r.date),r.firstIn||'-',{content:r.inMapUrl?'View':'-',url:r.inMapUrl||''},r.lastOut||'-',{content:r.outMapUrl?'View':'-',url:r.outMapUrl||''},r.hours,r.leaveInfo||'-',r.status];});
 doc.autoTable({startY:y+10,head:[['Date','Check In','Check In Map','Check Out','Check Out Map','Hours','Leave / Permission','Status']],body:body,styles:{fontSize:9,cellPadding:4,lineWidth:0.5,lineColor:[180,190,205],halign:'center'},headStyles:{fillColor:[23,59,112],textColor:255,halign:'center'},didDrawCell:function(data){if(data.section==='body'&&(data.column.index===2||data.column.index===4)){var url=data.cell.raw&&data.cell.raw.url;if(url){doc.link(data.cell.x,data.cell.y,data.cell.width,data.cell.height,{url:url});}}}});
-window.open(doc.output('bloburl'),'_blank');
+showPdfPreview_(doc,'Report_'+pdfSafe_(currentUser.name)+'_'+pdfSafe_(label)+'.pdf');
+}
+/* PDF PREVIEW POPUP + DOWNLOAD */
+function pdfSafe_(t){return String(t||'').replace(/^(Month|Range):\s*/,'').replace(/[\\/:*?"<>|\s]+/g,'_');}
+function closePdfPreview_(){var o=document.getElementById('pdfPreview');if(o)o.parentNode.removeChild(o);document.body.style.overflow='';}
+function showPdfPreview_(doc,fileName){
+closePdfPreview_();
+var o=document.createElement('div');o.id='pdfPreview';o.className='modal';o.style.cssText='z-index:100000;padding:8px';
+o.innerHTML='<div class="modal-box" style="max-width:1000px;height:94vh;max-height:94vh;padding:10px;display:flex;flex-direction:column;overflow:hidden">'+
+'<div style="display:flex;gap:8px;justify-content:flex-end;padding-bottom:10px"><button type="button" id="pdfDownloadBtn">&#11015; Download PDF</button><button type="button" class="secondary" id="pdfCloseBtn">Close</button></div>'+
+'<div id="pdfPages" style="flex:1;overflow:auto;background:#e8edf4;padding:8px;border-radius:8px">Loading preview...</div></div>';
+document.body.appendChild(o);document.body.style.overflow='hidden';
+document.getElementById('pdfCloseBtn').onclick=closePdfPreview_;
+document.getElementById('pdfDownloadBtn').onclick=function(){doc.save(fileName);};
+var box=document.getElementById('pdfPages');
+function fail(){box.textContent='Preview not available. Tap Download PDF.';}
+if(!window.pdfjsLib){fail();return;}
+window.pdfjsLib.getDocument({data:doc.output('arraybuffer')}).promise.then(function(pdf){
+box.textContent='';
+var chain=Promise.resolve();
+for(var i=1;i<=pdf.numPages;i++){(function(n){chain=chain.then(function(){
+if(!document.body.contains(box))return;
+return pdf.getPage(n).then(function(page){
+var vp=page.getViewport({scale:1.8});
+var c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;
+c.style.cssText='display:block;width:100%;height:auto;background:#fff;margin-bottom:8px';
+box.appendChild(c);
+return page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
+});
+});})(i);}
+return chain;
+}).catch(fail);
 }
 function downloadReportPNG(elementId){
 var el=document.getElementById(elementId);
 if(!el||!el.innerHTML.trim()){showMessage('No report to download. Generate a report first.','error');return;}
 if(!window.html2canvas){showMessage('PNG library not loaded. Check internet.','error');return;}
-showToast('Preparing PNG image...','ok');
+showToast('Preparing HD image...','ok');
 /* Capture at desktop width so the phone swipe layout never leaks into the PNG */
-var capW=Math.max(1100,el.scrollWidth||0);
-window.html2canvas(el,{backgroundColor:'#ffffff',scale:window.innerWidth<900?1.5:2,useCORS:true,windowWidth:capW,onclone:function(doc){
-var c=doc.getElementById(elementId);if(!c)return;
-c.style.width=Math.min(capW,1100)+'px';c.style.maxWidth='none';c.style.overflow='visible';
-var st=doc.createElement('style');
-st.textContent='.table-wrap{overflow:visible!important}.table-wrap::before{display:none!important;content:none!important}.table-wrap table{min-width:0!important;width:100%!important}.table-wrap th,.table-wrap td{position:static!important;box-shadow:none!important;white-space:nowrap!important}.status{white-space:nowrap!important}';
-doc.head.appendChild(st);}}).then(function(canvas){
+var W=1100;
+var css='#'+elementId+'{width:'+W+'px!important;max-width:none!important;overflow:visible!important;padding:24px!important;color:#111c2e}'+
+'#'+elementId+' .table-wrap{overflow:visible!important}#'+elementId+' .table-wrap::before{display:none!important;content:none!important}'+
+'#'+elementId+' table{min-width:0!important;width:100%!important;font-size:15px!important}'+
+'#'+elementId+' th,#'+elementId+' td{position:static!important;box-shadow:none!important;white-space:nowrap!important;font-size:15px!important;padding:10px 8px!important}'+
+'#'+elementId+' p{font-size:16px!important}#'+elementId+' .status{white-space:nowrap!important;font-size:14px!important}';
+/* Highest sharpness the phone can handle (large canvases come out blank) */
+var scaleFor=function(h){return Math.min(3,Math.sqrt(16000000/(W*Math.max(h,1))),16000/Math.max(h,1));};
+var scale=scaleFor(el.scrollHeight*1.2);
+var ready=document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve();
+ready.then(function(){
+return window.html2canvas(el,{backgroundColor:'#ffffff',scale:scale,useCORS:true,windowWidth:1280,logging:false,onclone:function(doc){
+var st=doc.createElement('style');st.textContent=css;doc.head.appendChild(st);}});
+}).then(function(canvas){
+canvas.toBlob(function(blob){
+if(!blob){showToast('Report too large for PNG. Use View PDF.','error');return;}
+var url=URL.createObjectURL(blob);
 var link=document.createElement('a');
 link.download='Attendance_Report_'+todayString()+'.png';
-link.href=canvas.toDataURL('image/png');
+link.href=url;
 document.body.appendChild(link);link.click();document.body.removeChild(link);
-}).catch(function(e){showToast('PNG export failed.','error');});
+setTimeout(function(){URL.revokeObjectURL(url);},60000);
+if(scale<1.5)showToast('Long report: for clear text use View PDF.','ok');
+},'image/png');
+}).catch(function(e){showToast('PNG export failed. Use View PDF.','error');});
 }
 /* START */
 try{devIp_();}catch(e){}
