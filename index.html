@@ -1073,7 +1073,7 @@ body.offline-mode #empAttendance>.panel:not(#markPanel):not(#oqPanel){display:no
 <div class="panel">
 <h2>&#128205; Live Location — On Duty Employees</h2>
 <p class="muted">Shows a live position only while an employee is checked in and sharing. If their phone loses signal, the marker freezes and is marked "Last seen" instead of a fake live position. Tracking stops the moment they check out.</p>
-<div class="live-toggle"><div><b>Live location tracking</b><div class="muted" style="margin:2px 0 0">ON: checked-in employees share their location. OFF: sharing stops for everyone.</div></div><div class="sw2" id="liveSw"><button type="button" id="liveOnBtn" onclick="setLiveSetting(true)">ON</button><button type="button" id="liveOffBtn" onclick="setLiveSetting(false)">OFF</button></div></div><div id="liveToggleMsg" class="message"></div><div id="liveOffNote" class="empty hidden">Live location is OFF. Employees are not sharing their location.</div><div id="liveLocWrap"><div id="liveLocMap" style="height:320px;border-radius:12px;overflow:hidden;border:1px solid #d9e2ee"></div>
+<div class="live-toggle"><div><b>Live location tracking</b><div class="muted" style="margin:2px 0 0">ON: checked-in employees share their location. OFF: sharing stops for everyone.</div></div><div class="sw2" id="liveSw"><button type="button" id="liveOnBtn" onclick="setLiveSetting(true)">ON</button><button type="button" id="liveOffBtn" onclick="setLiveSetting(false)">OFF</button></div></div><div id="liveToggleMsg" class="message"></div><div id="liveOffNote" class="empty hidden">Live location is OFF. Employees are not sharing their location.</div><div id="liveLocWrap"><div style="margin:8px 0"><button type="button" onclick="showAllLive_()">&#128506; Show All Employees</button></div><div id="liveLocMap" style="height:320px;border-radius:12px;overflow:hidden;border:1px solid #d9e2ee"></div>
 <div id="liveLocList" style="margin-top:14px"></div></div>
 </div>
 </section>
@@ -2946,7 +2946,12 @@ api('keepAlive').then(function(r){applyLiveFlag_(r&&r.live);}).catch(function(){
 });
 
 /* ===== LIVE LOCATION (admin side) ===== */
-var liveLocMapObj=null,liveLocMarkers={},liveLocTimer=null;
+var liveLocMapObj=null,liveLocMarkers={},liveLocTimer=null,liveLocBounds=[],liveLocFitted=0;
+function showAllLive_(){
+if(!liveLocMapObj)return;
+liveLocMapObj.invalidateSize();
+if(liveLocBounds.length)liveLocMapObj.fitBounds(liveLocBounds,{padding:[50,50],maxZoom:16});
+}
 function timeAgo_(iso){
 var t=new Date(iso).getTime();if(!t)return'-';
 var s=Math.max(0,Math.floor((Date.now()-t)/1000));
@@ -2968,7 +2973,7 @@ rows.forEach(function(r){
 var lat=parseFloat(r.Latitude),lng=parseFloat(r.Longitude);
 var staleSec=(Date.now()-new Date(r.UpdatedAt).getTime())/1000;
 var onDuty=r.Status==='On Duty';
-var stale=onDuty&&staleSec>75;
+var stale=onDuty&&staleSec>180;
 var badge,note,op;
 if(onDuty&&!stale){badge='<span class=\"live-emp-badge live\">&#128992; Live</span>';note='Live';op=1;}
 else if(onDuty){badge='<span class=\"live-emp-badge stale\">Last location (network off)</span>';note='Last location (network off)';op=0.55;}
@@ -2980,10 +2985,12 @@ bounds.push([lat,lng]);
 if(liveLocMarkers[r.EmployeeID]){liveLocMarkers[r.EmployeeID].setLatLng([lat,lng]);}
 else{liveLocMarkers[r.EmployeeID]=L.marker([lat,lng]).addTo(liveLocMapObj);}
 liveLocMarkers[r.EmployeeID].setOpacity(op).bindPopup(esc(r.EmployeeName)+'<br>'+note+' &middot; '+timeAgo_(r.UpdatedAt));
+if(!liveLocMarkers[r.EmployeeID].getTooltip())liveLocMarkers[r.EmployeeID].bindTooltip(esc(r.EmployeeName),{permanent:true,direction:'top',offset:[-15,-12]});
 }
 });
 list.innerHTML=html;
-if(bounds.length&&liveLocMapObj)liveLocMapObj.fitBounds(bounds,{padding:[30,30],maxZoom:16});
+liveLocBounds=bounds;
+if(bounds.length!==liveLocFitted){liveLocFitted=bounds.length;showAllLive_();}
 }
 async function loadLiveLocations(){
 try{var res=await api('getLiveLocations');applyLiveSetting_(res.enabled!==false);renderLiveLocations(res.liveLocations||[]);}catch(e){}
