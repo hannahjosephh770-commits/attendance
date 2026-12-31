@@ -2895,16 +2895,17 @@ if(r&&r.tracked===false){stopLocationTracking();return;}
 if(navigator.onLine)setLocBanner('on');}catch(e){}
 },function(){},{enableHighAccuracy:true,maximumAge:5000,timeout:12000});
 }
+function nativeTrack_(t){try{if(window.HATracker){if(t)window.HATracker.start(t);else window.HATracker.stop();}}catch(e){}}
 function startLocationTracking(){
 if(locTracking)return;locTracking=true;wakeOn_();
 setLocBanner(navigator.onLine?'on':'paused');
-if(token&&!trackToken){api('getTrackToken').then(function(r){if(r&&r.trackToken){trackToken=r.trackToken;}}).catch(function(){});}
+if(token&&!trackToken){api('getTrackToken').then(function(r){if(r&&r.trackToken){trackToken=r.trackToken;if(locTracking)nativeTrack_(trackToken);}}).catch(function(){});}
 pingOnce();
 if(locPingTimer)clearInterval(locPingTimer);
 locPingTimer=setInterval(function(){if(navigator.onLine)pingOnce();else setLocBanner('paused');},15000);
 }
 function stopLocationTracking(){
-locTracking=false;trackToken='';wakeOff_();
+locTracking=false;trackToken='';wakeOff_();nativeTrack_('');
 if(locPingTimer)clearInterval(locPingTimer);locPingTimer=null;
 setLocBanner('off');
 }
