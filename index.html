@@ -4163,47 +4163,31 @@ glow(lx,ly,30*z,'255,160,50',.6);g.fillStyle='rgba(255,180,70,.95)';g.beginPath(
 function draw(t){if(host.clientWidth!==W||host.clientHeight!==H){W=c.width=host.clientWidth;H=c.height=host.clientHeight;}
 if(!W||!H||!DRAW[kind])return;g.clearRect(0,0,W,H);DRAW[kind](t);}
 c.ltDraw=draw;
-(function(){
-var O={};Object.keys(DRAW).forEach(function(k){O[k]=DRAW[k];});
-var TAU=Math.PI*2;
-function disc(x,y,r,c){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,TAU);g.fill();}
-function oval(x,y,a,b,r,c){g.fillStyle=c;g.beginPath();g.ellipse(x,y,a,b,r,0,TAU);g.fill();}
-function line(p,c,w){g.strokeStyle=c;g.lineWidth=w;g.beginPath();p.forEach(function(q,i){i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]);});g.stroke();}
-function poly(p,c){g.fillStyle=c;g.beginPath();p.forEach(function(q,i){i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]);});g.fill();}
-function add(k,fn){DRAW[k]=function(t){if(O[k])O[k](t);g.save();fn(t);g.restore();};}
-/* Santa's sleigh flies across the sky */
-add('christmas',function(t){var f=(t*.45)%1,x=f*(W+300)-150,y=110+Math.sin(f*TAU*2)*35;
-for(var i=0;i<26;i++)glow(x-50-i*8,y+Math.sin(i+t*30)*5,7-i*.22,'255,220,120',1-i/26);
-[50,95].forEach(function(d){oval(x+d,y,15,7,0,'#8b5a2b');disc(x+d+17,y-9,6,'#8b5a2b');line([[x+d+18,y-14],[x+d+13,y-24],[x+d+22,y-27]],'#e2c392',2);line([[x+d-8,y+5],[x+d-15,y+17]],'#70401f',3);line([[x+d+8,y+5],[x+d+17,y+15]],'#70401f',3);});
-line([[x+10,y],[x+108,y-8]],'#c9a04a',1.5);poly([[x-35,y-12],[x+15,y-2],[x+8,y+14],[x-30,y+14]],'#c4202c');disc(x-10,y-18,10,'#c4202c');disc(x-10,y-27,6,'#f0c4a0');poly([[x-18,y-30],[x-2,y-30],[x-16,y-44]],'#e5383b');disc(x-16,y-44,3,'#fff');line([[x-42,y+20],[x+18,y+20],[x+26,y+10]],'#e0b95a',3);});
-/* the new year in sparkling dots */
-var yr;add('newyear',function(t){if(!yr){var c2=document.createElement('canvas');c2.width=260;c2.height=80;var q=c2.getContext('2d');q.font='bold 76px Arial';q.textAlign='center';q.fillText(String(new Date().getFullYear()+(new Date().getMonth()===11?1:0)),130,68);var d=q.getImageData(0,0,260,80).data;yr=[];for(var y=0;y<80;y+=5)for(var x=0;x<260;x+=5)if(d[(y*260+x)*4+3]>128)yr.push([x-130,y-40]);}
-var f=(t*.5)%1,e=f<.35?1-Math.pow(1-f/.35,3):f<.85?1:1-(f-.85)/.15,s=Math.min(1.5,W/400);
-yr.forEach(function(p,i){var sx=R(i)*W,sy=H+R(i+9)*80,tx=W*(W>760?.28:.5)+p[0]*s,ty=(W>760?H*.8:H-190)+p[1]*s;glow(sx+(tx-sx)*e,sy+(ty-sy)*e,4+2*Math.sin(t*30+i),'255,215,90',.95);});});
-/* Pongal kites */
-add('pongal',function(t){['#e5383b','#2563eb','#1aa37a','#8b5cf6','#ffd02b'].forEach(function(c,i){var x=W*(.08+i*.2)+Math.sin(t*4+i*2)*45,y=90+i%3*55+Math.cos(t*5+i)*22,p=[];
-g.save();g.translate(x,y);g.rotate(Math.sin(t*4+i*2)*.3);poly([[0,-26],[20,0],[0,26],[-20,0]],c);line([[0,-26],[0,26]],'#fff',1.5);line([[-20,0],[20,0]],'#fff',1.5);for(var k=0;k<14;k++)p.push([Math.sin(k*.8-t*25)*7,26+k*5]);line(p,'#fff',1.5);g.restore();});});
-/* Republic Day jets with tricolour smoke */
-add('republic',function(t){var f=(t*.5)%1.4;['#ff9933','#ffffff','#18a84a'].forEach(function(c,i){var x=f*(W+200)-60,y=60+i*26;g.globalAlpha=.8;for(var k=1;k<60;k++)disc(x-k*9,y+Math.sin(k+i)*2,3+k*.14,c);g.globalAlpha=1;poly([[x+28,y],[x-10,y-6],[x-20,y-20],[x-6,y-3],[x-18,y],[x-6,y+3],[x-20,y+20],[x-10,y+6]],'#dfe7ef');});});
-/* Independence Day balloons */
-add('independence',function(t){for(var i=0;i<18;i++){var f=(R(i)+t*(.14+R(i+5)*.1))%1,x=R(i+30)*W+Math.sin(t*5+i)*14,y=H+60-f*(H+140),c=['#ff9933','#ffffff','#18a84a'][i%3];line([[x,y+22],[x+Math.sin(t*9+i)*6,y+55]],'rgba(255,255,255,.7)',1);oval(x,y,16,21,0,c);oval(x-6,y-8,3,6,.4,'rgba(255,255,255,.6)');}});
-/* Deepavali ground chakkaram and flower pots */
-add('diwali',function(t){[.12,.88].forEach(function(u,n){var x=W*u,y=H-75;for(var i=0;i<70;i++){var f=(R(i+n*99)+t*3)%1,vx=(R(i+40)-.5)*110;glow(x+vx*f,y-f*230+f*f*150,4.5*(1-f),i%3?'255,215,90':'255,255,220',1-f);}poly([[x-16,y+16],[x+16,y+16],[x,y-6]],'#b4532a');});
-var cx=W*(W>760?.34:.5),cy=H-70;for(var a=0;a<6;a++)for(var j=0;j<22;j++){var an=t*22+a*TAU/6-j*.17,r=8+j*3.4;glow(cx+Math.cos(an)*r,cy+Math.sin(an)*r*.38,4.5-j*.16,a%2?'255,110,180':'255,200,60',1-j/22);}});
-/* Tamil New Year butterflies */
-add('tamilny',function(t){for(var i=0;i<9;i++){var x=(R(i)*W+t*(60+i*12))%(W+60)-30,y=H*(.12+R(i+7)*.7)+Math.sin(t*8+i)*30,w=Math.abs(Math.sin(t*40+i))*13+2,c=['#ffd02b','#ff6fa5','#6fe3ff','#ff9f1a'][i%4];oval(x-w*.8,y-5,w,9,.4,c);oval(x+w*.8,y-5,w,9,-.4,c);oval(x-w*.6,y+6,w*.7,6,-.3,c);oval(x+w*.6,y+6,w*.7,6,.3,c);oval(x,y,2,11,0,'#2b140c');}});
-/* Ramzan strings of swaying stars */
-function star(x,y,r,a,c){var p=[];for(var i=0;i<10;i++){var q=a+i*Math.PI/5,s=i%2?r*.45:r;p.push([x+Math.sin(q)*s,y-Math.cos(q)*s]);}poly(p,c);}
-add('ramzan',function(t){for(var i=0,n=Math.ceil(W/90);i<n;i++){var x=45+i*90,l=60+R(i)*110,sw=Math.sin(t*6+i)*16;line([[x,0],[x+sw,l]],'rgba(255,224,138,.6)',1);glow(x+sw,l+12,28,'255,224,138',.5);star(x+sw,l+12,13,sw*.03,'#ffe08a');}});
-/* Bakrid turning geometric patterns */
-add('bakrid',function(t){[[.1,.3,70],[.36,.14,45],[.12,.72,50],[.5,.6,90]].forEach(function(p,i){g.save();g.translate(W*p[0],H*p[1]);g.rotate(t*(i%2?-1:1)*1.4);var r=p[2]*(W<500?.6:1)*(1+.08*Math.sin(t*9+i));g.strokeStyle='rgba(255,224,138,.55)';g.lineWidth=2;for(var k=0;k<4;k++){g.rotate(Math.PI/8);g.strokeRect(-r/2,-r/2,r,r);}g.restore();});});
-/* Vinayagar Chaturthi lotus flowers opening */
-add('vinayagar',function(t){for(var i=0;i<7;i++){var f=(t*.35+i/7)%1,o=Math.sin(f*Math.PI),x=W*(.07+(i*.37)%.88),y=H*(.14+(i*.23)%.6),r=16+o*24;g.globalAlpha=o;for(var k=-3;k<=3;k++){var a=k*.45*o;oval(x+Math.sin(a)*r*.6,y-Math.cos(a)*r*.6,r*.22,r*.62,a,k%2?'#ff8fb3':'#ffd1e0');}oval(x,y,r*.55,r*.16,0,'#3f8f2f');}});
-/* Ayudha Pooja turning gears */
-add('ayudha',function(t){[[60,90,44,1],[132,136,28,-1.57],[W-70,H-150,52,1],[W-150,H-110,30,-1.73]].forEach(function(p){g.save();g.translate(p[0],p[1]);g.rotate(t*3*p[3]);g.globalAlpha=.85;var r=p[2]*(W<500?.6:1);for(var k=0;k<10;k++){g.rotate(TAU/10);g.fillStyle='#ffcf4a';g.fillRect(-r*.14,-r*1.25,r*.28,r*.3);}g.strokeStyle='#ffcf4a';g.lineWidth=r*.3;g.beginPath();g.arc(0,0,r*.82,0,TAU);g.stroke();disc(0,0,r*.2,'#e5383b');g.restore();});});
-})();
 (function loop(now){if(!c.isConnected)return;requestAnimationFrame(loop);
 if(now-last<33||!c.offsetParent||window.LT_HOLD)return;last=now;draw(now/T);})(performance.now());}
+function normalFx(host,kind,speed){
+if(!host||!kind||kind==='default'||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+var c=document.createElement('canvas');c.className='lt-cv';host.insertBefore(c,host.firstChild);
+var g=c.getContext('2d'),k=SPEED[speed]||1,last=0;
+function R(i){var x=Math.sin(i*127.1+11.7)*43758.5453;return x-Math.floor(x);}
+function line(a,b,d,e){g.beginPath();g.moveTo(a,b);g.lineTo(d,e);g.stroke();}
+function dot(x,y,r,fill){g.beginPath();g.arc(x,y,r,0,6.284);if(fill)g.fill();else g.stroke();}
+(function loop(now){if(!c.isConnected)return;requestAnimationFrame(loop);
+if(now-last<33||!c.offsetParent)return;last=now;
+var W=host.clientWidth,H=host.clientHeight,t=now/(5000*k),i,j,x,y;
+if(c.width!==W||c.height!==H){c.width=W;c.height=H;}
+g.clearRect(0,0,W,H);g.strokeStyle=g.fillStyle='rgba(255,255,255,.6)';g.lineWidth=1.5;
+if(kind==='heartbeat'){var head=(t*1.5%1.3)*W,base=H*.72;
+for(x=Math.max(0,head-W*.5);x<Math.min(W,head);x+=2){var u=(x%160)/160,v=function(u){return u>.4&&u<.46?-14:u>=.46&&u<.52?-36+(u-.46)*900:u>=.52&&u<.58?18-(u-.52)*300:0;};
+g.globalAlpha=1-(head-x)/(W*.5);line(x,base+v(u),x+2,base+v(((x+2)%160)/160));}g.globalAlpha=1;}
+else if(kind==='plus'||kind==='bubbles'){for(i=0;i<26;i++){x=R(i)*W;y=H-((R(i+40)+t*(.3+R(i+7)*.4))%1)*(H+30)+15;var r=3+R(i+3)*(kind==='plus'?4:9);
+if(kind==='plus'){line(x-r,y,x+r,y);line(x,y-r,x,y+r);}else dot(x,y,r);}}
+else if(kind==='network'){var p=[];for(i=0;i<30;i++){x=R(i)*W+Math.sin(t*6*(R(i+5)+.3)+i)*22;y=R(i+50)*H+Math.cos(t*5*(R(i+9)+.3)+i)*22;p.push([x,y]);dot(x,y,2,true);}
+g.lineWidth=.6;for(i=0;i<p.length;i++)for(j=i+1;j<p.length;j++)if(Math.hypot(p[i][0]-p[j][0],p[i][1]-p[j][1])<70)line(p[i][0],p[i][1],p[j][0],p[j][1]);}
+else if(kind==='waves'){for(j=0;j<3;j++){g.beginPath();g.moveTo(0,H);for(x=0;x<=W+8;x+=8)g.lineTo(x,H*(.68+j*.08)+Math.sin(x/45+t*9*(j+1)*.6+j*2)*11);g.lineTo(W,H);g.fillStyle='rgba(190,230,255,.16)';g.fill();}}
+else if(kind==='star'){for(i=0;i<60;i++){g.globalAlpha=.3+.7*Math.abs(Math.sin(t*9+i));dot(R(i)*W,R(i+80)*H,.6+R(i+9),true);}
+var f=t*1.4%1;if(f<.45){x=W*(1-f*1.8);y=H*f*.9;for(i=0;i<20;i++){g.globalAlpha=1-i/20;dot(x+i*5,y-i*2.5,2-i*.08,true);}}g.globalAlpha=1;}
+})(performance.now());}
 function paint(c){
 c=c||{};current=c;shown=key(c);
 if(!inRange(c))c=Object.assign({},c,{theme:'normal'});
@@ -4216,7 +4200,7 @@ var bar=document.querySelector('#appScreen .topbar');
 if(bar){if(getComputedStyle(bar).position==='static')bar.style.position='relative';if(c.theme==='christmas')startFx(bar,bar.firstChild,'snow',c.speed);else addFx(bar,c.theme,14,c.speed);}}
 var t=THEMES[c.theme],screen=$('loginScreen'),brand=screen.querySelector('.lg-brand');
 screen.querySelectorAll('.lt-art,.lt-greet,.lt-run,#loginScreen .lt-cv').forEach(function(e){e.remove();});
-if(!t||c.theme==='normal'){screen.removeAttribute('data-lt');return;}
+if(!t||c.theme==='normal'){screen.removeAttribute('data-lt');normalFx(brand,c.style,c.speed);return;}
 screen.setAttribute('data-lt',c.theme);
 screen.style.setProperty('--sky',t.sky);screen.style.setProperty('--acc',t.acc);
 (mq.matches?brand:screen).insertAdjacentHTML('afterbegin',svg('ltTop','0 0 800 120','xMidYMin',t.top())+svg('ltGround',mq.matches?'0 0 800 300':'170 0 800 300','xMidYMax',t.ground()));
@@ -4224,35 +4208,35 @@ var g=document.createElement('p');g.className='lt-greet';
 g.textContent=greet(c,t);
 brand.insertBefore(g,brand.querySelector('.login-logo'));
 if(!mq.matches)screen.querySelector('#ltGround').setAttribute('preserveAspectRatio','xMidYMax meet');
-var lane=document.createElement('div');lane.className='lt-run';(mq.matches?brand:screen).appendChild(lane);startRunner(lane,c.theme,c.speed);
 var phone=mq.matches;startFx(phone?brand:screen,phone?g:null,c.theme,c.speed);
 }
 if(mq.addEventListener)mq.addEventListener('change',function(){paint(current);});
 
 /* admin panel */
 var picked='normal',box=document.createElement('div');box.className='panel';
-box.innerHTML='<h2>Festival look</h2><p class="muted">Choose Normal view or a festival.</p>'+
-'<div class="lt-grid">'+Object.keys(THEMES).map(function(k){var t=THEMES[k];
-return '<button type="button" data-k="'+k+'" aria-pressed="false"><span class="lt-thumb" style="background:'+(t.sky||'linear-gradient(135deg,#0f2c5c,#1764c0,#1a9bd4)')+'">'+(t.ground?'<svg viewBox="200 60 400 240" preserveAspectRatio="xMidYMax slice">'+t.ground()+'</svg>':'')+'</span><b>'+t.name+'</b></button>';}).join('')+'</div>'+
+box.innerHTML='<h2>Login page look</h2><label for="ltMode">Look</label><select id="ltMode"><option value="normal">Normal look</option><option value="festival">Festival look</option></select>'+
+'<div id="ltNormOpts"><p class="muted">Tap a look to select it.</p><div class="lt-grid" data-for="ltStyle"></div><select id="ltStyle" style="display:none"><option value="default">Current design</option><option value="heartbeat">Heartbeat</option><option value="plus">Medical plus</option><option value="bubbles">Bubbles</option><option value="network">Network</option><option value="waves">Waves</option><option value="star">Shooting star</option></select></div>'+
+'<div id="ltFestOpts"><p class="muted">Tap a festival to select it.</p><div class="lt-grid" data-for="ltFest"></div><select id="ltFest" style="display:none">'+Object.keys(THEMES).filter(function(k){return k!=='normal';}).map(function(k){return '<option value="'+k+'">'+THEMES[k].name+'</option>';}).join('')+'</select>'+
 '<h3>Festival date range</h3><p class="muted">Festival look shows only between these dates. Leave both empty to show always.</p>'+
 '<div class="form-grid"><div><label for="ltFrom">From</label><input type="date" id="ltFrom"></div><div><label for="ltTo">To</label><input type="date" id="ltTo"></div></div>'+
 '<label for="ltFile">Login page logo for the festival (optional)</label><input type="file" id="ltFile" accept="image/png,image/jpeg">'+
 '<div class="actions"><button type="button" class="secondary" id="ltNoLogo">Remove festival logo</button></div>'+
 '<label for="ltText">Greeting (optional)</label><input id="ltText" maxlength="60" placeholder="Leave empty to use the festival greeting">'+
 '<label class="tg-row"><span>Also change screens after login</span><input type="checkbox" id="ltAfter" class="sw-in" checked></label>'+
-'<label for="ltSpeed">Animation speed</label><select id="ltSpeed"><option value="veryslow">Very slow</option><option value="slow">Slow</option><option value="normal" selected>Normal</option><option value="fast">Fast</option><option value="veryfast">Very fast</option></select>'+
+'</div><label for="ltSpeed">Animation speed</label><select id="ltSpeed"><option value="veryslow">Very slow</option><option value="slow">Slow</option><option value="normal" selected>Normal</option><option value="fast">Fast</option><option value="veryfast">Very fast</option></select>'+
 '<h3>Preview</h3><div id="ltPv"></div>'+
 '<div class="actions"><button type="button" id="ltSave">Save look</button></div><div id="ltMsg" class="message"></div>';
 $('adminBranding').insertBefore(box,$('adminBranding').firstChild);
 var logo='';
-function read(){return {theme:picked,greeting:$('ltText').value.trim(),after:$('ltAfter').checked,from:$('ltFrom').value,to:$('ltTo').value,logo:logo,speed:$('ltSpeed').value};}
+function read(){return {theme:$('ltMode').value==='normal'?'normal':$('ltFest').value,style:$('ltStyle').value,greeting:$('ltText').value.trim(),after:$('ltAfter').checked,from:$('ltFrom').value,to:$('ltTo').value,logo:logo,speed:$('ltSpeed').value};}
 function preview(){var c=read(),t=THEMES[c.theme],f=c.theme!=='normal';
 var sky=f?t.sky:'linear-gradient(135deg,#0f2c5c,#1764c0)',acc=f?t.acc:'#1764c0';
-var el=$('ltPv');el.innerHTML='<div class="lt-pv"><div class="lt-pv-top" style="background:'+sky+'">'+(f?'<svg viewBox="200 60 400 240" preserveAspectRatio="xMidYMax slice">'+t.ground()+'</svg>':'')+'<div style="position:relative"><em></em><span class="lt-pv-logo"></span><strong></strong></div></div><div class="lt-pv-form"><i></i><i></i><b style="background:'+acc+'">Login</b></div></div>'+(f&&c.after?'<p class="hint">After login</p><div class="lt-banner" style="background:'+t.sky+'"><b></b><svg viewBox="200 60 400 240" preserveAspectRatio="xMidYMax slice">'+t.ground()+'</svg></div>':'')+(f&&!inRange(c)?'<p class="hint">Today is outside the date range, so users see Normal view now.</p>':'');
+var el=$('ltPv');show();el.innerHTML='<div class="lt-pv"><div class="lt-pv-top" style="background:'+sky+'">'+(f?'<svg viewBox="200 60 400 240" preserveAspectRatio="xMidYMax slice">'+t.ground()+'</svg>':'')+'<div style="position:relative"><em></em><span class="lt-pv-logo"></span><strong></strong></div></div><div class="lt-pv-form"><i></i><i></i><b style="background:'+acc+'">Login</b></div></div>'+(f&&c.after?'<p class="hint">After login</p><div id="ltBar" style="position:relative;overflow:hidden;height:48px;border-radius:12px;background:'+t.sky+'"></div>':'')+(f&&!inRange(c)?'<p class="hint">Today is outside the date range, so users see Normal view now.</p>':'');
 el.querySelector('em').textContent=f?greet(c,t):'';el.querySelector('strong').textContent=BRAND.title;
 el.querySelector('.lt-pv-logo').innerHTML=f&&c.logo?'<img src="'+c.logo+'" alt="">':brandLogoHtml_(BRAND);
 var bt=el.querySelector('.lt-banner b');if(bt){bt.textContent=greet(c,t);startRunner(el.querySelector('.lt-banner'),c.theme,c.speed);}
-if(f){var top=el.querySelector('.lt-pv-top');startFx(top,top.lastElementChild,c.theme,c.speed);var pl=document.createElement('div');pl.style.cssText='position:absolute;left:0;right:0;bottom:0;height:84px;overflow:hidden';el.querySelector('.lt-pv-top').appendChild(pl);startRunner(pl,c.theme,c.speed);}}
+if(!f)normalFx(el.querySelector('.lt-pv-top'),c.style,c.speed);
+if(f){addFx(el.querySelector('#ltBar'),c.theme,14,c.speed);var top=el.querySelector('.lt-pv-top');startFx(top,top.lastElementChild,c.theme,c.speed);}}
 box.addEventListener('input',preview);box.addEventListener('change',preview);
 $('ltNoLogo').onclick=function(){logo='';$('ltFile').value='';preview();showMessage('Logo removed. Tap Save look to apply.','ok','ltMsg');};
 $('ltFile').onchange=function(){var file=this.files[0];if(!file)return;var img=new Image();
@@ -4260,8 +4244,15 @@ img.onload=function(){var cv=document.createElement('canvas');cv.width=cv.height
 if(out.length>40000){showMessage('\u2716 Please use a simpler logo.','error','ltMsg');return;}logo=out;preview();showMessage('Logo ready. Tap Save look.','ok','ltMsg');};
 img.onerror=function(){showMessage('\u2716 That file could not be read as an image.','error','ltMsg');};
 img.src=URL.createObjectURL(file);};
-function select(k){picked=THEMES[k]?k:'normal';box.querySelectorAll('[data-k]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-k')===picked);});}
-box.querySelector('.lt-grid').onclick=function(e){var b=e.target.closest('[data-k]');if(b){select(b.getAttribute('data-k'));preview();}};
+box.querySelectorAll('.lt-grid').forEach(function(grid){var sel=$(grid.getAttribute('data-for'));
+[].forEach.call(sel.options,function(o){var t=sel.id==='ltFest'?THEMES[o.value]:null,b=document.createElement('button');b.type='button';b.setAttribute('data-k',o.value);
+b.innerHTML='<span class="lt-thumb" style="overflow:hidden;background:'+(t?t.sky:'linear-gradient(150deg,#0f2c5c,#1764c0 60%,#1a9bd4)')+'">'+(t?'<svg viewBox="200 60 400 240" preserveAspectRatio="xMidYMax slice">'+t.ground()+'</svg>':'')+'</span><b>'+o.text+'</b>';
+grid.appendChild(b);if(!t)normalFx(b.firstChild,o.value,'normal');});
+grid.onclick=function(e){var b=e.target.closest('[data-k]');if(b){sel.value=b.getAttribute('data-k');preview();}};});
+function mark(){box.querySelectorAll('.lt-grid').forEach(function(g){var v=$(g.getAttribute('data-for')).value;g.querySelectorAll('[data-k]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-k')===v);});});}
+function show(){mark();var n=$('ltMode').value==='normal';$('ltNormOpts').style.display=n?'':'none';$('ltFestOpts').style.display=n?'none':'';}
+function select(k){var f=!!THEMES[k]&&k!=='normal';$('ltMode').value=f?'festival':'normal';if(f)$('ltFest').value=k;show();}
+$('ltMode').addEventListener('change',show);
 $('ltSave').onclick=async function(){showMessage('Saving...','ok','ltMsg');try{var r=await api('saveLoginTheme',read());applyBranding(r.branding);showMessage('\u2714 '+r.message,'ok','ltMsg');}catch(e){showMessage('\u2716 '+e.message,'error','ltMsg');}};
 
 var apply=window.applyBranding;
@@ -4269,7 +4260,7 @@ window.applyBranding=function(b){apply(b);if(b){var n=b.loginTheme||{};if(key(n)
 function check(){if(!document.hidden)apiWithoutToken('getBranding').then(function(b){applyBranding(b);}).catch(function(){});}
 document.addEventListener('visibilitychange',check);setInterval(check,300000);
 var render=window.renderBranding;
-window.renderBranding=async function(){await render();try{var c=(await apiWithoutToken('getBranding')).loginTheme||{};select(c.theme);$('ltText').value=c.greeting||'';$('ltAfter').checked=c.after!==false;$('ltFrom').value=c.from||'';$('ltTo').value=c.to||'';$('ltSpeed').value=c.speed||'normal';logo=c.logo||'';preview();}catch(e){showMessage('\u2716 '+e.message,'error','ltMsg');}};
+window.renderBranding=async function(){await render();try{var c=(await apiWithoutToken('getBranding')).loginTheme||{};$('ltStyle').value=c.style||'default';select(c.theme);$('ltText').value=c.greeting||'';$('ltAfter').checked=c.after!==false;$('ltFrom').value=c.from||'';$('ltTo').value=c.to||'';$('ltSpeed').value=c.speed||'normal';logo=c.logo||'';preview();}catch(e){showMessage('\u2716 '+e.message,'error','ltMsg');}};
 try{paint((JSON.parse(localStorage.getItem('hospitalBranding')||'null')||{}).loginTheme);}catch(e){}
 apiWithoutToken('getBranding').then(function(b){applyBranding(b);}).catch(function(){});
 })();
