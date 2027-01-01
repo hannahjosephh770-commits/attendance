@@ -602,61 +602,42 @@ body.offline-mode .admin-sidebar,body.offline-mode #sidebarReopen,body.offline-m
 body.offline-mode .admin-layout{display:block!important}
 body.offline-mode #empAttendance>.panel:not(#markPanel):not(#oqPanel){display:none!important}
 .seg-bar{margin:0 0 12px}
-/* ===== LOGIN LIVE ANIMATION ===== */
-.lg-brand{position:relative;overflow:hidden;background-size:220% 220%!important;animation:lgShift 9s ease-in-out infinite alternate}
+/* ===== LOGIN ANIMATION: waves, bubbles, orbit ===== */
+.lg-brand{position:relative;overflow:hidden}
 .lg-brand>*{position:relative;z-index:1}
 .lg-brand>.lg-fx{position:absolute;inset:0;z-index:0;pointer-events:none}
-.lg-fx i{position:absolute;bottom:-40px;font-style:normal;font-weight:700;color:rgba(255,255,255,.22);animation:lgRise 11s linear infinite}
-.lg-fx i:nth-child(1){left:8%;font-size:26px}
-.lg-fx i:nth-child(2){left:26%;font-size:16px;animation-delay:-7s;animation-duration:14s}
-.lg-fx i:nth-child(3){left:52%;font-size:34px;animation-delay:-3s;animation-duration:13s}
-.lg-fx i:nth-child(4){left:72%;font-size:18px;animation-delay:-9s}
-.lg-fx i:nth-child(5){left:88%;font-size:28px;animation-delay:-5s;animation-duration:15s}
-.lg-ecg{position:absolute;left:0;bottom:12px;width:100%;height:60px;fill:none;stroke:#7ff5d2;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
-.lg-ecg path{vector-effect:non-scaling-stroke}
-.lg-ecg .base{opacity:.2}
-.lg-ecg .beat{filter:drop-shadow(0 0 5px #7ff5d2);clip-path:inset(-20px 100% -20px 0);animation:lgTrace 3s linear infinite}
-.lg-brand .login-logo{animation:lgPulse 1.5s ease-out infinite}
-.login-card.lg{animation:lgIn .7s ease-out both}
-.login-card.lg #loginButton{position:relative;overflow:hidden}
-.login-card.lg #loginButton::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:30%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);animation:lgShine 3.2s ease-in-out infinite}
-@keyframes lgShift{from{background-position:0 0}to{background-position:100% 100%}}
-@keyframes lgRise{to{transform:translateY(-800px) rotate(180deg)}}
-@keyframes lgTrace{0%{clip-path:inset(-20px 100% -20px 0);opacity:1}75%{clip-path:inset(-20px 0 -20px 0);opacity:1}100%{clip-path:inset(-20px 0 -20px 0);opacity:0}}
-@keyframes lgPulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}70%,100%{box-shadow:0 0 0 18px rgba(255,255,255,0)}}
-@keyframes lgIn{from{opacity:0;transform:translateY(18px)}}
-@keyframes lgShine{55%,100%{left:130%}}
+.lg-fx i{position:absolute;bottom:-70px;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.7),rgba(255,255,255,.08) 60%);border:1px solid rgba(255,255,255,.35);animation:lgBubble 9s ease-in infinite}
+.lg-fx i:nth-child(1){left:7%}
+.lg-fx i:nth-child(2){left:24%;width:12px;height:12px;animation-delay:-6s;animation-duration:11s}
+.lg-fx i:nth-child(3){left:48%;width:34px;height:34px;animation-delay:-3s;animation-duration:13s}
+.lg-fx i:nth-child(4){left:70%;width:16px;height:16px;animation-delay:-8s;animation-duration:8s}
+.lg-fx i:nth-child(5){left:88%;width:28px;height:28px;animation-delay:-2s;animation-duration:12s}
+.lg-wave{position:absolute;left:0;bottom:0;width:200%;height:74px;fill:#7fd8ff;opacity:.22;animation:lgWaveMove 9s linear infinite}
+.lg-wave.w2{height:56px;opacity:.3;animation-duration:6s;animation-direction:reverse}
+.lg-brand .login-logo{position:relative;animation:lgFloat 3.5s ease-in-out infinite}
+.lg-brand .login-logo::before{content:"";position:absolute;inset:-11px;border-radius:50%;border:2px solid transparent;border-top-color:#7ff5d2;border-bottom-color:#fff;animation:spin 2.6s linear infinite}
+.login-card.lg{animation:lgZoom .6s cubic-bezier(.2,.9,.3,1.3) both}
+.lg-form>*{animation:lgSlide .55s ease-out backwards}
+.lg-form>:nth-child(n+3){animation-delay:.12s}
+.lg-form>:nth-child(n+5){animation-delay:.24s}
+.lg-form>:nth-child(n+7){animation-delay:.36s}
+.lg-form>:nth-child(n+9){animation-delay:.48s}
+@keyframes lgBubble{15%{opacity:1}100%{transform:translate(18px,-620px);opacity:0}}
+@keyframes lgWaveMove{to{transform:translateX(-50%)}}
+@keyframes lgFloat{50%{transform:translateY(-8px)}}
+@keyframes lgZoom{from{opacity:0;transform:scale(.92)}}
+@keyframes lgSlide{from{opacity:0;transform:translateX(28px)}}
 @media(min-width:761px){.lg-brand{padding-bottom:84px}}
-@media(max-width:760px){.lg-ecg{bottom:36px;height:44px}.lg-form{position:relative;z-index:2}}
-@media(prefers-reduced-motion:reduce){.lg-brand,.lg-brand .login-logo,.login-card.lg,.lg-fx i,.lg-ecg .beat,.login-card.lg #loginButton::after{animation:none}.lg-ecg .beat{clip-path:none}}
-.lg-brand .login-logo{animation:lgPulse 1.5s ease-out infinite,lgBeat 1.5s ease-in-out infinite}
-.lg-fx::before,.lg-fx::after{content:"";position:absolute;left:50%;top:30%;width:100px;height:100px;margin:-50px;border-radius:50%;border:2px solid rgba(255,255,255,.3);animation:lgRing 4s ease-out infinite both}
-.lg-fx::after{animation-delay:2s}
-.lg-brand::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 12% 22%,#fff 0 2px,transparent 3px),radial-gradient(circle at 84% 16%,#fff 0 3px,transparent 4px),radial-gradient(circle at 76% 58%,#7ff5d2 0 2px,transparent 3px),radial-gradient(circle at 20% 66%,#7ff5d2 0 3px,transparent 4px),radial-gradient(circle at 93% 42%,#fff 0 2px,transparent 3px);animation:lgTwinkle 1.8s ease-in-out infinite alternate}
-.lg-brand h1{animation:lgGlow 3s ease-in-out infinite alternate}
-.lg-form>*{animation:lgUp .6s ease-out backwards}
-.lg-form>:nth-child(-n+3){animation-delay:.2s}
-.lg-form>:nth-child(n+4){animation-delay:.35s}
-.lg-form>:nth-child(n+6){animation-delay:.5s}
-.lg-form>:nth-child(n+8){animation-delay:.65s}
-.lg-form h2::after{content:" \1F44B";display:inline-block;transform-origin:70% 80%;animation:lgWave 2.4s ease-in-out infinite}
-.lg-ico{animation:lgBob 2s ease-in-out infinite}
-@keyframes lgBeat{0%,30%,100%{transform:scale(1)}10%{transform:scale(1.12)}20%{transform:scale(1.03)}}
-@keyframes lgRing{from{transform:scale(.8);opacity:1}to{transform:scale(5);opacity:0}}
-@keyframes lgTwinkle{from{opacity:.15}to{opacity:.8}}
-@keyframes lgGlow{to{text-shadow:0 0 16px rgba(127,245,210,.85)}}
-@keyframes lgUp{from{opacity:0;transform:translateY(16px)}}
-@keyframes lgWave{0%,60%,100%{transform:rotate(0)}10%,30%{transform:rotate(18deg)}20%,40%{transform:rotate(-8deg)}}
-@keyframes lgBob{50%{margin-top:-4px}}
-@media(prefers-reduced-motion:reduce){.lg-brand .login-logo,.lg-brand::after,.lg-brand h1,.lg-form>*,.lg-form h2::after,.lg-ico{animation:none}.lg-fx::before,.lg-fx::after{display:none}}
+@media(max-width:760px){.lg-wave{bottom:30px;height:56px}.lg-wave.w2{height:42px}.lg-form{position:relative;z-index:2}}
+@media(prefers-reduced-motion:reduce){.lg-brand .login-logo,.login-card.lg,.lg-form>*,.lg-wave{animation:none}.lg-fx i,.lg-brand .login-logo::before{display:none}}
 </style>
 </head>
 <body>
 <div id="loginScreen" class="login-wrap">
 <div class="login-card lg">
 <div class="lg-brand">
-<div class="lg-fx" aria-hidden="true"><i>+</i><i>+</i><i>+</i><i>+</i><i>+</i>
-<svg class="lg-ecg" viewBox="0 0 400 60" preserveAspectRatio="none"><path class="base" d="M0 30H70L82 22L94 30H112L122 52L136 4L150 46L158 30H190L206 18L222 30H270L280 52L294 4L308 46L316 30H400"/><path class="beat" d="M0 30H70L82 22L94 30H112L122 52L136 4L150 46L158 30H190L206 18L222 30H270L280 52L294 4L308 46L316 30H400"/></svg></div>
+<div class="lg-fx" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i>
+<svg class="lg-wave" viewBox="0 0 800 80" preserveAspectRatio="none"><path d="M0 40Q100 0 200 40T400 40T600 40T800 40V80H0Z"/></svg><svg class="lg-wave w2" viewBox="0 0 800 80" preserveAspectRatio="none"><path d="M0 40Q100 0 200 40T400 40T600 40T800 40V80H0Z"/></svg></div>
 <div class="login-logo">&#127973;</div>
 <h1>Hospital Attendance</h1>
 <p class="login-sub">Employee Attendance Management System</p>
@@ -1934,7 +1915,7 @@ function statusBadgeHtml(status){const s=String(status||'');let cls='status';if(
 function salarySummaryHtml(rows,monthlySalary){var perDay=monthlySalary/30;var perHour=perDay/8;var present=0,companyLeave=0,leave=0,halfDay=0,permHrs=0,holiday=0;rows.forEach(function(r){if(r.permHours>0)permHrs+=r.permHours;if(r.status==='Present'||r.status==='Present (In)')present++;else if(r.status==='Holiday')holiday++;else if(r.leaveType==='Company Leave')companyLeave++;else if(r.leaveType==='Half Day')halfDay++;else if(r.leaveType)leave++;});var totalLeave=leave+(halfDay*0.5);var leaveCut=leave*perDay;var halfDayCut=halfDay*(perDay/2);var permCut=permHrs*perHour;var totalCut=leaveCut+halfDayCut+permCut;var netSalary=monthlySalary-totalCut;var html='<div style="margin-top:15px;padding:15px;background:#f3f6fb;border-radius:10px">';html+='<h3 style="margin:0 0 10px;color:#173b70">Salary Summary</h3>';html+='<div class="table-wrap"><table><thead><tr>';html+='<th>Working Days</th><th>Company Leave</th><th>Leave</th><th>Permission (Hrs)</th><th>Holiday</th><th>Net Salary</th>';html+='</tr></thead><tbody><tr>';html+='<td>'+present+'</td>';html+='<td>'+companyLeave+'</td>';html+='<td>'+totalLeave.toFixed(1)+'</td>';html+='<td>'+permHrs+'</td>';html+='<td>'+holiday+'</td>';html+='<td><b style="color:'+(netSalary<0?'#c93636':'#168653')+'">'+netSalary.toFixed(2)+'</b></td>';html+='</tr></tbody></table></div></div>';return html;}
 function reportTableHtml(rows){return '<div class="table-wrap"><table><thead><tr><th>Date</th><th>Check In</th><th>Check In Map</th><th>Check Out</th><th>Check Out Map</th><th>Hours</th><th>Leave / Permission</th><th>Status</th></tr></thead><tbody>'+(rows.length?rows.map(r=>'<tr><td>'+esc(fmtDate(r.date))+'</td><td>'+esc(r.firstIn||'-')+'</td><td>'+(r.inMapUrl?'<a class="map-btn" target="_blank" href="'+esc(r.inMapUrl)+'">View</a>':'-')+'</td><td>'+esc(r.lastOut||'-')+'</td><td>'+(r.outMapUrl?'<a class="map-btn" target="_blank" href="'+esc(r.outMapUrl)+'">View</a>':'-')+'</td><td>'+esc(r.hours)+'</td><td>'+esc(r.leaveInfo||'-')+'</td><td>'+statusBadgeHtml(r.status)+'</td></tr>').join(''):'<tr><td colspan="8">No records for this period.</td></tr>')+'</tbody></table></div>';}
 var reportPDFStore={};var reportPDFAllOrder=[];var reportPDFSummaryRows=[];var reportPDFPeriod='';
-function formatPeriodLabel(period){var m=String(period||'').match(/^(\d{4})-(\d{2})$/);if(m){var months=['January','February','March','April','May','June','July','August','September','October','November','December'];var idx=parseInt(m[2],10)-1;if(idx>=0&&idx<12)return months[idx]+', '+m[1];}return period;}
+function formatPeriodLabel(period){var m=String(period||'').match(/^(?:Month:\s*)?(\d{4})-(\d{2})$/);if(m){var months=['January','February','March','April','May','June','July','August','September','October','November','December'];var idx=parseInt(m[2],10)-1;if(idx>=0&&idx<12)return months[idx]+' '+m[1];}return period;}
 function computeSalarySummary(rows,monthlySalary){var perDay=monthlySalary/30,perHour=perDay/8;var present=0,companyLeave=0,leave=0,halfDay=0,permHrs=0,holiday=0;rows.forEach(function(r){if(r.permHours>0)permHrs+=r.permHours;if(r.status==='Present'||r.status==='Present (In)')present++;else if(r.status==='Holiday')holiday++;else if(r.leaveType==='Company Leave')companyLeave++;else if(r.leaveType==='Half Day')halfDay++;else if(r.leaveType)leave++;});var leaveCut=leave*perDay,halfDayCut=halfDay*(perDay/2),permCut=permHrs*perHour;var net=monthlySalary-leaveCut-halfDayCut-permCut;return{present:present,companyLeave:companyLeave,leave:leave+(halfDay*0.5),permHrs:permHrs,holiday:holiday,net:net};}
 /* MONTHLY REPORT PDF: one page per employee, direct download */
 var PDF_STYLE={styles:{fontSize:8,cellPadding:3,lineWidth:0.5,lineColor:[180,190,205],halign:'center'},headStyles:{fillColor:[23,59,112],textColor:255,halign:'center'},margin:{left:24,right:24,top:24,bottom:24}};
@@ -1943,8 +1924,8 @@ function pdfText_(doc,text,x,y,size,color,opts){doc.setFontSize(size);doc.setTex
 function drawEmployeePage_(doc,d){
 var blue=[23,59,112],dark=[36,48,71],ss=computeSalarySummary(d.rows,d.monthlySalary||0);
 pdfText_(doc,BRAND.title+' Report',doc.internal.pageSize.getWidth()/2,34,15,blue,{align:'center'});
-pdfText_(doc,'Employee: '+d.name,24,56,10,dark);
-if(d.hospital)pdfText_(doc,'Hospital: '+d.hospital,24,70,10,dark);
+pdfText_(doc,'Employee Name: '+d.name,24,56,10,dark);
+if(d.hospital)pdfText_(doc,'Hospital Name: '+d.hospital,24,70,10,dark);
 pdfText_(doc,'Period: '+formatPeriodLabel(d.period),24,84,10,dark);
 pdfText_(doc,'Total Working Hours: '+(d.total/60).toFixed(2),24,98,10,dark);
 var head=['Working Days','Company Leave','Leave','Permission (Hrs)','Holiday'],row=[ss.present,ss.companyLeave,ss.leave.toFixed(1),ss.permHrs,ss.holiday];
@@ -1972,6 +1953,7 @@ doc.deletePage(1);
 doc.save(fileName);
 }
 function employeePdfName_(d){return 'Report_'+pdfSafe_(d.name)+'_'+pdfSafe_(d.period)+'.pdf';}
+function hospitalCounts_(list){var c={};list.forEach(function(e){var h=String((e&&(e.hospital||e.Hospital))||'').trim();if(h)c[h]=(c[h]||0)+1;});return Object.keys(c).map(function(h){return 'Hospital: '+h+' = '+c[h];});}
 function downloadMonthlyReportPDF(){
 var empId=document.getElementById('adminReportEmployee').value;
 var ids=empId?[empId]:reportPDFAllOrder;
@@ -1982,12 +1964,14 @@ if(empId){savePdf_(pages,employeePdfName_(list[0]));return;}
 pages.unshift(function(doc){
 pdfText_(doc,BRAND.title+' Report - All Employees',doc.internal.pageSize.getWidth()/2,34,15,[23,59,112],{align:'center'});
 pdfText_(doc,'Period: '+formatPeriodLabel(reportPDFPeriod),24,56,10,[36,48,71]);
-return pdfTable_(doc,{startY:70,head:[['Employee Name','Working Days','Working Hours','Company Leave','Leave','Permission','Monthly Salary','Net Salary']],
+var hs=hospitalCounts_(list);
+hs.forEach(function(line,i){pdfText_(doc,line,24,70+i*14,10,[36,48,71]);});
+return pdfTable_(doc,{startY:70+hs.length*14,head:[['Employee Name','Working Days','Working Hours','Company Leave','Leave','Permission','Monthly Salary','Net Salary']],
 body:reportPDFSummaryRows.map(function(r){return r.map(function(c){return String(c).replace(/<[^>]+>/g,'');});})});
 });
 savePdf_(pages,'Report_All_Employees_'+pdfSafe_(reportPDFPeriod)+'.pdf');
 }
-function reportHtml(title,employee,period,rows,totalMinutes,monthlySalary,hospitalName,employeeId){var html='<div class="report-content"><h2>'+esc(title)+'</h2>';html+='<p><b>Employee Name:</b> '+esc(employee)+'</p>';if(hospitalName)html+='<p><b>Hospital Name:</b> '+esc(hospitalName)+'</p>';html+='<p><b>Period:</b> '+esc(period)+'</p><p><b>Total Working Hours:</b> '+(totalMinutes/60).toFixed(2)+'</p>';if(monthlySalary&&monthlySalary>0){html+=salarySummaryHtml(rows,monthlySalary);}html+='<h3 style="margin-top:20px;color:#173b70">Date Wise Report</h3>'+reportTableHtml(rows);html+='</div>';return html;}
+function reportHtml(title,employee,period,rows,totalMinutes,monthlySalary,hospitalName,employeeId){var html='<div class="report-content"><h2>'+esc(title)+'</h2>';html+='<p><b>Employee Name:</b> '+esc(employee)+'</p>';if(hospitalName)html+='<p><b>Hospital Name:</b> '+esc(hospitalName)+'</p>';html+='<p><b>Period:</b> '+esc(formatPeriodLabel(period))+'</p><p><b>Total Working Hours:</b> '+(totalMinutes/60).toFixed(2)+'</p>';if(monthlySalary&&monthlySalary>0){html+=salarySummaryHtml(rows,monthlySalary);}html+='<h3 style="margin-top:20px;color:#173b70">Date Wise Report</h3>'+reportTableHtml(rows);html+='</div>';return html;}
 /* EMPLOYEE REPORT */
 function renderEmployeeReport(){if(!employeeData)return;const p=periodFilter_('employeeReport');if(p.mode==='range'&&(!p.start||!p.end)){document.getElementById('employeeReport').innerHTML='<div class="empty">Select start and end dates.</div>';return;}const rangeStart=p.mode==='range'?p.start:monthRange(p.month)[0];const rangeEnd=p.mode==='range'?p.end:monthRange(p.month)[1];const rows=reportRows(employeeData.attendance,employeeData.leave,employeeData.permission,d=>periodMatch_(d,p),employeeData.holidays,rangeStart,rangeEnd);const total=rows.reduce((sum,r)=>sum+r.minutes,0);const label=periodLabel_(p);empReportStore={rows:rows,total:total,label:label};document.getElementById('employeeReport').innerHTML=reportHtml('Employee Attendance Report',currentUser.name,label,rows,total,employeeData.salary?parseFloat(employeeData.salary.monthlySalary)||0:0,employeeData.profile?employeeData.profile.hospital:'');}
 /* SALARY */
@@ -2606,7 +2590,7 @@ try{var result=await api('sendTestEmailType',{type:type});showMessage('\u2714 '+
 }
 /* ADMIN REPORT */
 function populateReportEmployees(){const select=document.getElementById('adminReportEmployee');const previous=select.value;select.innerHTML='<option value="">All Employees</option>'+(adminData.employees||[]).map(e=>'<option value="'+esc(e.EmployeeID)+'">'+esc(e.Name)+' ('+esc(e.Username)+')</option>').join('');if([...select.options].some(o=>o.value===previous))select.value=previous;if(!document.getElementById('adminReportMonth').value)document.getElementById('adminReportMonth').value=currentMonth();}
-function renderAdminReport(){if(!adminData)return;const employeeId=document.getElementById('adminReportEmployee').value;const employees=(adminData.employees||[]).filter(e=>!employeeId||String(e.EmployeeID)===employeeId);const p=periodFilter_('adminReport');if(p.mode==='range'&&(!p.start||!p.end)){document.getElementById('adminReport').innerHTML='<div class="empty">Select start and end dates.</div>';return;}const label=periodLabel_(p);const dateFilter=d=>periodMatch_(d,p);const rangeStart=p.mode==='range'?p.start:monthRange(p.month)[0];const rangeEnd=p.mode==='range'?p.end:monthRange(p.month)[1];if(employeeId){const emp=employees[0];const attendance=(adminData.attendance||[]).filter(a=>String(a.EmployeeID)===employeeId);const leave=(adminData.leave||[]).filter(l=>String(l.EmployeeID)===employeeId);const permission=(adminData.permission||[]).filter(p=>String(p.EmployeeID)===employeeId);const rows=reportRows(attendance,leave,permission,dateFilter,adminData.holidays,rangeStart,rangeEnd);const total=rows.reduce((sum,r)=>sum+r.minutes,0);var empSalary=(adminData.salary||[]).find(function(s){return String(s.EmployeeID)===String(emp.EmployeeID);});var monthlySal=empSalary?parseFloat(empSalary.MonthlySalary)||0:0;reportPDFStore[emp.EmployeeID]={name:emp.Name,hospital:emp.Hospital||'',period:label,rows:rows,total:total,monthlySalary:monthlySal};var empReportHtml=reportHtml((BRAND.title+' Report'),emp.Name,label,rows,total,monthlySal,emp.Hospital||'',emp.EmployeeID);document.getElementById('adminReport').innerHTML=empReportHtml;}else{let html='<div class="report-content"><h2>Hospital Attendance Report - All Employees</h2><p><b>Period:</b> '+esc(label)+'</p>';var salaries=adminData.salary||[];var summaryRows=[];employees.forEach(function(emp){var attendance=(adminData.attendance||[]).filter(a=>String(a.EmployeeID)===String(emp.EmployeeID));var leave=(adminData.leave||[]).filter(l=>String(l.EmployeeID)===String(emp.EmployeeID));var permission=(adminData.permission||[]).filter(p=>String(p.EmployeeID)===String(emp.EmployeeID));var rows=reportRows(attendance,leave,permission,dateFilter,adminData.holidays,rangeStart,rangeEnd);var total=rows.reduce((sum,r)=>sum+r.minutes,0);var present=0,companyLeave=0,leave=0,halfDay=0,permHrs=0,holiday=0;rows.forEach(function(r){if(r.permHours>0)permHrs+=r.permHours;if(r.status==='Present'||r.status==='Present (In)')present++;else if(r.status==='Holiday')holiday++;else if(r.leaveType==='Company Leave')companyLeave++;else if(r.leaveType==='Half Day')halfDay++;else if(r.leaveType)leave++;});var s=salaries.find(function(x){return String(x.EmployeeID)===String(emp.EmployeeID);});var monthlySal=s?parseFloat(s.MonthlySalary)||0:0;var perDay=monthlySal/30;var perHour=perDay/8;var leaveCut=leave*perDay;var halfDayCut=halfDay*(perDay/2);var permCut=permHrs*perHour;var netSalary=monthlySal-leaveCut-halfDayCut-permCut;summaryRows.push([esc(emp.Name),present,(total/60).toFixed(0)+' hours',companyLeave>0?companyLeave:'-',(leave>0?leave+' Leave':'')+(halfDay>0?(leave>0?' + ':'')+halfDay+' Half':'')||'-',permHrs>0?permHrs+' Hour':'-',monthlySal>0?monthlySal.toFixed(0):'-',monthlySal>0?'<b style="color:'+(netSalary<0?'#c93636':'#168653')+'">'+netSalary.toFixed(2)+'</b>':'-']);});reportPDFSummaryRows=summaryRows;reportPDFPeriod=label;html+='<div style="margin-bottom:20px;padding:15px;background:#f3f6fb;border-radius:10px"><h3 style="margin:0 0 10px;color:#173b70">Salary Summary - All Employees</h3>'+tableHtml(['Employee Name','Working Days','Working Hours','Company Leave','Leave','Permission','Monthly Salary','Net Salary'],summaryRows)+'</div>';let grandTotal=0;reportPDFAllOrder=[];employees.forEach((emp,idx)=>{const attendance=(adminData.attendance||[]).filter(a=>String(a.EmployeeID)===String(emp.EmployeeID));const leave=(adminData.leave||[]).filter(l=>String(l.EmployeeID)===String(emp.EmployeeID));const permission=(adminData.permission||[]).filter(p=>String(p.EmployeeID)===String(emp.EmployeeID));const rows=reportRows(attendance,leave,permission,dateFilter,adminData.holidays,rangeStart,rangeEnd);const total=rows.reduce((sum,r)=>sum+r.minutes,0);grandTotal+=total;var empSal=(adminData.salary||[]).find(function(s){return String(s.EmployeeID)===String(emp.EmployeeID);});var monthlySal=empSal?parseFloat(empSal.MonthlySalary)||0:0;reportPDFStore[emp.EmployeeID]={name:emp.Name,hospital:emp.Hospital||'',period:label,rows:rows,total:total,monthlySalary:monthlySal};reportPDFAllOrder.push(emp.EmployeeID);html+='<div style="margin-top:25px;border-top:3px solid #173b70;padding-top:12px">'+reportHtml((BRAND.title+' Report'),emp.Name,label,rows,total,monthlySal,emp.Hospital||'',emp.EmployeeID)+'</div>';});html+='<div style="margin-top:25px;border-top:3px solid #173b70;padding-top:12px"><h3 style="color:#173b70">Grand Total - All Employees</h3><p style="font-size:16px"><b>Total Working Hours:</b> '+(grandTotal/60).toFixed(2)+'</p></div></div>';document.getElementById('adminReport').innerHTML=html;}}
+function renderAdminReport(){if(!adminData)return;const employeeId=document.getElementById('adminReportEmployee').value;const employees=(adminData.employees||[]).filter(e=>!employeeId||String(e.EmployeeID)===employeeId);const p=periodFilter_('adminReport');if(p.mode==='range'&&(!p.start||!p.end)){document.getElementById('adminReport').innerHTML='<div class="empty">Select start and end dates.</div>';return;}const label=periodLabel_(p);const dateFilter=d=>periodMatch_(d,p);const rangeStart=p.mode==='range'?p.start:monthRange(p.month)[0];const rangeEnd=p.mode==='range'?p.end:monthRange(p.month)[1];if(employeeId){const emp=employees[0];const attendance=(adminData.attendance||[]).filter(a=>String(a.EmployeeID)===employeeId);const leave=(adminData.leave||[]).filter(l=>String(l.EmployeeID)===employeeId);const permission=(adminData.permission||[]).filter(p=>String(p.EmployeeID)===employeeId);const rows=reportRows(attendance,leave,permission,dateFilter,adminData.holidays,rangeStart,rangeEnd);const total=rows.reduce((sum,r)=>sum+r.minutes,0);var empSalary=(adminData.salary||[]).find(function(s){return String(s.EmployeeID)===String(emp.EmployeeID);});var monthlySal=empSalary?parseFloat(empSalary.MonthlySalary)||0:0;reportPDFStore[emp.EmployeeID]={name:emp.Name,hospital:emp.Hospital||'',period:label,rows:rows,total:total,monthlySalary:monthlySal};var empReportHtml=reportHtml((BRAND.title+' Report'),emp.Name,label,rows,total,monthlySal,emp.Hospital||'',emp.EmployeeID);document.getElementById('adminReport').innerHTML=empReportHtml;}else{let html='<div class="report-content"><h2>'+esc(BRAND.title)+' Report - All Employees</h2><p><b>Period:</b> '+esc(formatPeriodLabel(label))+'</p>'+hospitalCounts_(employees).map(function(h){return '<p>'+esc(h)+'</p>';}).join('');var salaries=adminData.salary||[];var summaryRows=[];employees.forEach(function(emp){var attendance=(adminData.attendance||[]).filter(a=>String(a.EmployeeID)===String(emp.EmployeeID));var leave=(adminData.leave||[]).filter(l=>String(l.EmployeeID)===String(emp.EmployeeID));var permission=(adminData.permission||[]).filter(p=>String(p.EmployeeID)===String(emp.EmployeeID));var rows=reportRows(attendance,leave,permission,dateFilter,adminData.holidays,rangeStart,rangeEnd);var total=rows.reduce((sum,r)=>sum+r.minutes,0);var present=0,companyLeave=0,leave=0,halfDay=0,permHrs=0,holiday=0;rows.forEach(function(r){if(r.permHours>0)permHrs+=r.permHours;if(r.status==='Present'||r.status==='Present (In)')present++;else if(r.status==='Holiday')holiday++;else if(r.leaveType==='Company Leave')companyLeave++;else if(r.leaveType==='Half Day')halfDay++;else if(r.leaveType)leave++;});var s=salaries.find(function(x){return String(x.EmployeeID)===String(emp.EmployeeID);});var monthlySal=s?parseFloat(s.MonthlySalary)||0:0;var perDay=monthlySal/30;var perHour=perDay/8;var leaveCut=leave*perDay;var halfDayCut=halfDay*(perDay/2);var permCut=permHrs*perHour;var netSalary=monthlySal-leaveCut-halfDayCut-permCut;summaryRows.push([esc(emp.Name),present,(total/60).toFixed(0)+' hours',companyLeave>0?companyLeave:'-',(leave>0?leave+' Leave':'')+(halfDay>0?(leave>0?' + ':'')+halfDay+' Half':'')||'-',permHrs>0?permHrs+' Hour':'-',monthlySal>0?monthlySal.toFixed(0):'-',monthlySal>0?'<b style="color:'+(netSalary<0?'#c93636':'#168653')+'">'+netSalary.toFixed(2)+'</b>':'-']);});reportPDFSummaryRows=summaryRows;reportPDFPeriod=label;html+='<div style="margin-bottom:20px;padding:15px;background:#f3f6fb;border-radius:10px"><h3 style="margin:0 0 10px;color:#173b70">Salary Summary - All Employees</h3>'+tableHtml(['Employee Name','Working Days','Working Hours','Company Leave','Leave','Permission','Monthly Salary','Net Salary'],summaryRows)+'</div>';let grandTotal=0;reportPDFAllOrder=[];employees.forEach((emp,idx)=>{const attendance=(adminData.attendance||[]).filter(a=>String(a.EmployeeID)===String(emp.EmployeeID));const leave=(adminData.leave||[]).filter(l=>String(l.EmployeeID)===String(emp.EmployeeID));const permission=(adminData.permission||[]).filter(p=>String(p.EmployeeID)===String(emp.EmployeeID));const rows=reportRows(attendance,leave,permission,dateFilter,adminData.holidays,rangeStart,rangeEnd);const total=rows.reduce((sum,r)=>sum+r.minutes,0);grandTotal+=total;var empSal=(adminData.salary||[]).find(function(s){return String(s.EmployeeID)===String(emp.EmployeeID);});var monthlySal=empSal?parseFloat(empSal.MonthlySalary)||0:0;reportPDFStore[emp.EmployeeID]={name:emp.Name,hospital:emp.Hospital||'',period:label,rows:rows,total:total,monthlySalary:monthlySal};reportPDFAllOrder.push(emp.EmployeeID);html+='<div style="margin-top:25px;border-top:3px solid #173b70;padding-top:12px">'+reportHtml((BRAND.title+' Report'),emp.Name,label,rows,total,monthlySal,emp.Hospital||'',emp.EmployeeID)+'</div>';});html+='<div style="margin-top:25px;border-top:3px solid #173b70;padding-top:12px"><h3 style="color:#173b70">Grand Total - All Employees</h3><p style="font-size:16px"><b>Total Working Hours:</b> '+(grandTotal/60).toFixed(2)+'</p></div></div>';document.getElementById('adminReport').innerHTML=html;}}
 /* PRINT AND CSV */
 /* PDF STATUS COLOURS */
 if(window.jspdf&&window.jspdf.jsPDF&&window.jspdf.jsPDF.API&&window.jspdf.jsPDF.API.autoTableSetDefaults){window.jspdf.jsPDF.API.autoTableSetDefaults({didParseCell:function(data){if(data.section==='body'&&data.column.index===7){var s=String(data.cell.raw==null?'':data.cell.raw);if(s==='Present'||s==='Completed'){data.cell.styles.textColor=[22,116,71];data.cell.styles.fontStyle='bold';}else if(s==='Absent'){data.cell.styles.textColor=[181,45,45];data.cell.styles.fontStyle='bold';}else if(s==='On Leave'||s==='On Permission'||s==='Present (In)'||s==='Still In'){data.cell.styles.textColor=[155,101,0];data.cell.styles.fontStyle='bold';}else if(s==='Sunday'||s==='Holiday'){data.cell.styles.textColor=[83,100,122];data.cell.styles.fontStyle='bold';}}}});}
@@ -3909,7 +3893,7 @@ a2.insertAdjacentHTML('beforeend','<div class="actions"><button onclick="tgSaveA
 pD.querySelector('.muted').textContent='Sent once a day at the time you choose, using that day\u2019s attendance. Switch it on or off under Report On / Off.';
 var sv=pD.querySelector('button[onclick*="dm"]');if(sv)sv.setAttribute('onclick',"tgSaveAdmin('tgDailyMsg')");
 pS.setAttribute('data-v','s');pD.setAttribute('data-v','s');pE.setAttribute('data-v','e');pA.setAttribute('data-v','a');pL.setAttribute('data-v','l');
-var pM=mk('tgv-m','s','<h2>&#128200; Monthly Report</h2><p class="muted">Sends the previous month. Employees get their own PDF, admins get a summary of all staff. Turn it on under Report On / Off.</p>'+
+var pM=mk('tgv-m','s','<h2>&#128200; Monthly Report</h2><p class="muted">Sends the previous month. Employees get their own PDF, admins get a summary of all staff and the All Employees PDF. Turn it on under Report On / Off.</p>'+
 '<div class="form-grid"><div><label>Send time</label><input id="tgMonTime" type="time" value="09:00"></div></div>'+
 '<div class="actions"><button onclick="tgSaveAdmin(\'tgMonMsg\')">Save</button><button class="secondary" onclick="tgMonthlyNow()">Send now</button></div><div id="tgMonMsg" class="message"></div>');
 var pC=mk('tgv-c','s','<h2>&#128276; Report On / Off</h2><p class="muted">Each switch saves as soon as you change it.</p><div id="tgCtlRows"></div><div id="tgCtlMsg" class="message"></div>');
