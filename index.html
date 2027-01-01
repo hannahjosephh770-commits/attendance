@@ -4163,6 +4163,45 @@ glow(lx,ly,30*z,'255,160,50',.6);g.fillStyle='rgba(255,180,70,.95)';g.beginPath(
 function draw(t){if(host.clientWidth!==W||host.clientHeight!==H){W=c.width=host.clientWidth;H=c.height=host.clientHeight;}
 if(!W||!H||!DRAW[kind])return;g.clearRect(0,0,W,H);DRAW[kind](t);}
 c.ltDraw=draw;
+(function(){
+var O={};Object.keys(DRAW).forEach(function(k){O[k]=DRAW[k];});
+var TAU=Math.PI*2;
+function disc(x,y,r,c){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,TAU);g.fill();}
+function oval(x,y,a,b,r,c){g.fillStyle=c;g.beginPath();g.ellipse(x,y,a,b,r,0,TAU);g.fill();}
+function line(p,c,w){g.strokeStyle=c;g.lineWidth=w;g.beginPath();p.forEach(function(q,i){i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]);});g.stroke();}
+function poly(p,c){g.fillStyle=c;g.beginPath();p.forEach(function(q,i){i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]);});g.fill();}
+function add(k,fn){DRAW[k]=function(t){if(O[k])O[k](t);g.save();fn(t);g.restore();};}
+/* Santa's sleigh flies across the sky */
+add('christmas',function(t){var f=(t*.45)%1,x=f*(W+300)-150,y=110+Math.sin(f*TAU*2)*35;
+for(var i=0;i<26;i++)glow(x-50-i*8,y+Math.sin(i+t*30)*5,7-i*.22,'255,220,120',1-i/26);
+[50,95].forEach(function(d){oval(x+d,y,15,7,0,'#8b5a2b');disc(x+d+17,y-9,6,'#8b5a2b');line([[x+d+18,y-14],[x+d+13,y-24],[x+d+22,y-27]],'#e2c392',2);line([[x+d-8,y+5],[x+d-15,y+17]],'#70401f',3);line([[x+d+8,y+5],[x+d+17,y+15]],'#70401f',3);});
+line([[x+10,y],[x+108,y-8]],'#c9a04a',1.5);poly([[x-35,y-12],[x+15,y-2],[x+8,y+14],[x-30,y+14]],'#c4202c');disc(x-10,y-18,10,'#c4202c');disc(x-10,y-27,6,'#f0c4a0');poly([[x-18,y-30],[x-2,y-30],[x-16,y-44]],'#e5383b');disc(x-16,y-44,3,'#fff');line([[x-42,y+20],[x+18,y+20],[x+26,y+10]],'#e0b95a',3);});
+/* the new year in sparkling dots */
+var yr;add('newyear',function(t){if(!yr){var c2=document.createElement('canvas');c2.width=260;c2.height=80;var q=c2.getContext('2d');q.font='bold 76px Arial';q.textAlign='center';q.fillText(String(new Date().getFullYear()+(new Date().getMonth()===11?1:0)),130,68);var d=q.getImageData(0,0,260,80).data;yr=[];for(var y=0;y<80;y+=5)for(var x=0;x<260;x+=5)if(d[(y*260+x)*4+3]>128)yr.push([x-130,y-40]);}
+var f=(t*.5)%1,e=f<.35?1-Math.pow(1-f/.35,3):f<.85?1:1-(f-.85)/.15,s=Math.min(1.5,W/400);
+yr.forEach(function(p,i){var sx=R(i)*W,sy=H+R(i+9)*80,tx=W*(W>760?.28:.5)+p[0]*s,ty=(W>760?H*.8:H-190)+p[1]*s;glow(sx+(tx-sx)*e,sy+(ty-sy)*e,4+2*Math.sin(t*30+i),'255,215,90',.95);});});
+/* Pongal kites */
+add('pongal',function(t){['#e5383b','#2563eb','#1aa37a','#8b5cf6','#ffd02b'].forEach(function(c,i){var x=W*(.08+i*.2)+Math.sin(t*4+i*2)*45,y=90+i%3*55+Math.cos(t*5+i)*22,p=[];
+g.save();g.translate(x,y);g.rotate(Math.sin(t*4+i*2)*.3);poly([[0,-26],[20,0],[0,26],[-20,0]],c);line([[0,-26],[0,26]],'#fff',1.5);line([[-20,0],[20,0]],'#fff',1.5);for(var k=0;k<14;k++)p.push([Math.sin(k*.8-t*25)*7,26+k*5]);line(p,'#fff',1.5);g.restore();});});
+/* Republic Day jets with tricolour smoke */
+add('republic',function(t){var f=(t*.5)%1.4;['#ff9933','#ffffff','#18a84a'].forEach(function(c,i){var x=f*(W+200)-60,y=60+i*26;g.globalAlpha=.8;for(var k=1;k<60;k++)disc(x-k*9,y+Math.sin(k+i)*2,3+k*.14,c);g.globalAlpha=1;poly([[x+28,y],[x-10,y-6],[x-20,y-20],[x-6,y-3],[x-18,y],[x-6,y+3],[x-20,y+20],[x-10,y+6]],'#dfe7ef');});});
+/* Independence Day balloons */
+add('independence',function(t){for(var i=0;i<18;i++){var f=(R(i)+t*(.14+R(i+5)*.1))%1,x=R(i+30)*W+Math.sin(t*5+i)*14,y=H+60-f*(H+140),c=['#ff9933','#ffffff','#18a84a'][i%3];line([[x,y+22],[x+Math.sin(t*9+i)*6,y+55]],'rgba(255,255,255,.7)',1);oval(x,y,16,21,0,c);oval(x-6,y-8,3,6,.4,'rgba(255,255,255,.6)');}});
+/* Deepavali ground chakkaram and flower pots */
+add('diwali',function(t){[.12,.88].forEach(function(u,n){var x=W*u,y=H-75;for(var i=0;i<70;i++){var f=(R(i+n*99)+t*3)%1,vx=(R(i+40)-.5)*110;glow(x+vx*f,y-f*230+f*f*150,4.5*(1-f),i%3?'255,215,90':'255,255,220',1-f);}poly([[x-16,y+16],[x+16,y+16],[x,y-6]],'#b4532a');});
+var cx=W*(W>760?.34:.5),cy=H-70;for(var a=0;a<6;a++)for(var j=0;j<22;j++){var an=t*22+a*TAU/6-j*.17,r=8+j*3.4;glow(cx+Math.cos(an)*r,cy+Math.sin(an)*r*.38,4.5-j*.16,a%2?'255,110,180':'255,200,60',1-j/22);}});
+/* Tamil New Year butterflies */
+add('tamilny',function(t){for(var i=0;i<9;i++){var x=(R(i)*W+t*(60+i*12))%(W+60)-30,y=H*(.12+R(i+7)*.7)+Math.sin(t*8+i)*30,w=Math.abs(Math.sin(t*40+i))*13+2,c=['#ffd02b','#ff6fa5','#6fe3ff','#ff9f1a'][i%4];oval(x-w*.8,y-5,w,9,.4,c);oval(x+w*.8,y-5,w,9,-.4,c);oval(x-w*.6,y+6,w*.7,6,-.3,c);oval(x+w*.6,y+6,w*.7,6,.3,c);oval(x,y,2,11,0,'#2b140c');}});
+/* Ramzan strings of swaying stars */
+function star(x,y,r,a,c){var p=[];for(var i=0;i<10;i++){var q=a+i*Math.PI/5,s=i%2?r*.45:r;p.push([x+Math.sin(q)*s,y-Math.cos(q)*s]);}poly(p,c);}
+add('ramzan',function(t){for(var i=0,n=Math.ceil(W/90);i<n;i++){var x=45+i*90,l=60+R(i)*110,sw=Math.sin(t*6+i)*16;line([[x,0],[x+sw,l]],'rgba(255,224,138,.6)',1);glow(x+sw,l+12,28,'255,224,138',.5);star(x+sw,l+12,13,sw*.03,'#ffe08a');}});
+/* Bakrid turning geometric patterns */
+add('bakrid',function(t){[[.1,.3,70],[.36,.14,45],[.12,.72,50],[.5,.6,90]].forEach(function(p,i){g.save();g.translate(W*p[0],H*p[1]);g.rotate(t*(i%2?-1:1)*1.4);var r=p[2]*(W<500?.6:1)*(1+.08*Math.sin(t*9+i));g.strokeStyle='rgba(255,224,138,.55)';g.lineWidth=2;for(var k=0;k<4;k++){g.rotate(Math.PI/8);g.strokeRect(-r/2,-r/2,r,r);}g.restore();});});
+/* Vinayagar Chaturthi lotus flowers opening */
+add('vinayagar',function(t){for(var i=0;i<7;i++){var f=(t*.35+i/7)%1,o=Math.sin(f*Math.PI),x=W*(.07+(i*.37)%.88),y=H*(.14+(i*.23)%.6),r=16+o*24;g.globalAlpha=o;for(var k=-3;k<=3;k++){var a=k*.45*o;oval(x+Math.sin(a)*r*.6,y-Math.cos(a)*r*.6,r*.22,r*.62,a,k%2?'#ff8fb3':'#ffd1e0');}oval(x,y,r*.55,r*.16,0,'#3f8f2f');}});
+/* Ayudha Pooja turning gears */
+add('ayudha',function(t){[[60,90,44,1],[132,136,28,-1.57],[W-70,H-150,52,1],[W-150,H-110,30,-1.73]].forEach(function(p){g.save();g.translate(p[0],p[1]);g.rotate(t*3*p[3]);g.globalAlpha=.85;var r=p[2]*(W<500?.6:1);for(var k=0;k<10;k++){g.rotate(TAU/10);g.fillStyle='#ffcf4a';g.fillRect(-r*.14,-r*1.25,r*.28,r*.3);}g.strokeStyle='#ffcf4a';g.lineWidth=r*.3;g.beginPath();g.arc(0,0,r*.82,0,TAU);g.stroke();disc(0,0,r*.2,'#e5383b');g.restore();});});
+})();
 (function loop(now){if(!c.isConnected)return;requestAnimationFrame(loop);
 if(now-last<33||!c.offsetParent||window.LT_HOLD)return;last=now;draw(now/T);})(performance.now());}
 function paint(c){
@@ -4173,11 +4212,6 @@ var a=THEMES[c.theme],on=!!(c.after&&a&&c.theme!=='normal'),body=document.body;
 document.querySelectorAll('.lt-banner,.lt-fx,.topbar .lt-cv').forEach(function(e){e.remove();});
 body.classList.toggle('lt-after',on);
 if(on){body.style.setProperty('--asky',a.sky);body.style.setProperty('--aacc',a.acc);
-document.querySelectorAll('#appScreen .admin-content').forEach(function(area){
-var ban=document.createElement('div'),txt=document.createElement('b');ban.className='lt-banner';
-ban.innerHTML='<svg viewBox="200 40 400 260" preserveAspectRatio="xMidYMax meet" aria-hidden="true">'+a.ground()+'</svg>';
-txt.textContent=greet(c,a);ban.insertBefore(txt,ban.firstChild);area.insertBefore(ban,area.firstChild);
-if(c.theme==='christmas')startFx(ban,txt,'snow',c.speed);else addFx(ban,c.theme,18,c.speed);startRunner(ban,c.theme,c.speed);});
 var bar=document.querySelector('#appScreen .topbar');
 if(bar){if(getComputedStyle(bar).position==='static')bar.style.position='relative';if(c.theme==='christmas')startFx(bar,bar.firstChild,'snow',c.speed);else addFx(bar,c.theme,14,c.speed);}}
 var t=THEMES[c.theme],screen=$('loginScreen'),brand=screen.querySelector('.lg-brand');
