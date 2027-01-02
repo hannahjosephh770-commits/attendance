@@ -1891,7 +1891,7 @@ const position=await getCurrentLocation();
 const hosp=employeeData&&employeeData.hospitalLocation;
 if(!(hosp&&hosp.radiusOn===false)&&position.coords.accuracy>100)throw new Error('Your location is only accurate to '+Math.round(position.coords.accuracy)+' m, so attendance was not sent. On your phone: Settings > Apps > Chrome > Permissions > Location > turn ON Use precise location. Also turn on GPS, then tap Refresh location.');
 document.getElementById('locationStatus').textContent='Location captured successfully.';
-const payload={photo,photoHash:await photoHash_(photo),latitude:position.coords.latitude,longitude:position.coords.longitude};
+const payload={photo,photoHash:await photoHash_(photo),latitude:position.coords.latitude,longitude:position.coords.longitude,accuracy:Math.round(position.coords.accuracy||0)};
 payload.capturedAt=Date.now();var res;try{if(!navigator.onLine)throw netErr_();res=await api(type==='IN'?'checkin':'checkout',payload);}catch(err){if(err&&err.net&&OFFLINE_ON){await oqSave_(type,payload);fileInput.value='';document.getElementById('photoPreview').classList.add('hidden');showToast((type==='IN'?'Check-in':'Check-out')+' saved on this phone at '+oqTime_(payload.capturedAt)+'. It will be sent when the network returns.','ok');oqRender_();return;}if(err&&err.net)throw new Error('No internet connection. Please connect and try again.');throw err;}
 if(!(res&&res.pending)){if(type==='IN')startLocationTracking();else stopLocationTracking();}
 fileInput.value='';
@@ -1905,11 +1905,23 @@ await loadDashboard();
 }catch(e){showToast(e.message,'error');}
 finally{isBusy=false;setBusy(buttonId,false);}
 }
-/* Waits for an accurate GPS fix (30 m or better); after 12 s uses the best one received. */
-function getCurrentLocation(){return new Promise((resolve,reject)=>{let best=null,done=false,code=3,id=null;const start=Date.now();
-const finish=()=>{if(done)return;done=true;clearTimeout(soft);clearTimeout(hard);if(id!==null)navigator.geolocation.clearWatch(id);if(best){resolve(best);return;}let message='Unable to get location.';if(code===1)message='Location permission denied. Allow location access.';if(code===2)message='Location unavailable. Try again.';if(code===3)message='Location request timed out. Try again.';reject(new Error(message));};
-const soft=setTimeout(()=>{if(best)finish();},12000),hard=setTimeout(finish,30000);
-id=navigator.geolocation.watchPosition(p=>{if(!best||p.coords.accuracy<best.coords.accuracy)best=p;const h=employeeData&&employeeData.hospitalLocation,inside=h&&haversineDist(best.coords.latitude,best.coords.longitude,h.latitude,h.longitude)+best.coords.accuracy<=h.radius;if(inside||best.coords.accuracy<=30||Date.now()-start>=12000)finish();},err=>{code=err.code;if(err.code===1)finish();},{enableHighAccuracy:true,timeout:20000,maximumAge:0});});}
+/* Collect the best GPS fix. Finish early only when the fix is precise or clearly
+   resolves the hospital-radius boundary; otherwise keep searching for up to 30 s. */
+function getCurrentLocation(){return new Promise((resolve,reject)=>{
+let best=null,done=false,code=3,id=null;const start=Date.now();
+const finish=()=>{if(done)return;done=true;clearTimeout(soft);clearTimeout(hard);if(id!==null)navigator.geolocation.clearWatch(id);if(best){resolve(best);return;}
+let message='Unable to get location.';if(code===1)message='Location permission denied. Allow location access.';if(code===2)message='Location unavailable. Try again.';if(code===3)message='Location request timed out. Try again.';reject(new Error(message));};
+const soft=setTimeout(()=>{if(best)finish();},25000),hard=setTimeout(finish,30000);
+id=navigator.geolocation.watchPosition(p=>{
+if(!best||p.coords.accuracy<best.coords.accuracy)best=p;
+const h=employeeData&&employeeData.hospitalLocation;
+if(h&&h.latitude!=null&&h.longitude!=null&&h.radiusOn!==false){
+const d=haversineDist(best.coords.latitude,best.coords.longitude,Number(h.latitude),Number(h.longitude));
+const a=Number(best.coords.accuracy)||999,rad=Number(h.radius)||100;
+if(a<=10||(d+a<=rad)||(d-a>rad))finish();
+}else if(best.coords.accuracy<=10)finish();
+},err=>{code=err.code;if(err.code===1)finish();},{enableHighAccuracy:true,timeout:25000,maximumAge:0});
+});}
 function resizePhoto(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{const max=1200;const scale=Math.min(1,max/Math.max(img.width,img.height));const canvas=document.createElement('canvas');canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0,canvas.width,canvas.height);resolve(canvas.toDataURL('image/jpeg',0.78));};img.onerror=()=>reject(new Error('Could not read selected photo.'));img.src=reader.result;};reader.onerror=()=>reject(new Error('Could not load photo.'));reader.readAsDataURL(file);});}
 async function viewPhotos(urls){const modal=document.getElementById('photoModal');const content=document.getElementById('photoModalContent');modal.classList.remove('hidden');content.textContent='Loading photos...';try{var html='';for(var i=0;i<urls.length;i++){var result=await api('photo',{url:urls[i]});html+='<h3 style="margin:5px 0">Photo '+(i+1)+' of '+urls.length+'</h3><img alt="Attendance photo" src="'+result.dataUrl+'" style="margin-bottom:15px">';}content.innerHTML=html;}catch(e){content.textContent=e.message;}}
 function closePhotoModal(event){if(event.target.id==='photoModal')document.getElementById('photoModal').classList.add('hidden');}
@@ -3161,14 +3173,16 @@ var loc=employeeData&&employeeData.hospitalLocation;
 var b=box();if(!b||!loc)return;
 var lat=pos.coords.latitude,lng=pos.coords.longitude;
 var hl=parseFloat(loc.latitude),hg=parseFloat(loc.longitude),rad=parseFloat(loc.radius)||0;
-var off=loc.radiusOn===false,dist=haversineDist(lat,lng,hl,hg),within=off||dist<=rad;
-var acc=pos.coords.accuracy,rough=acc>100,unsure=rough||(!off&&acc>30&&Math.abs(dist-rad)<=acc);
+var off=loc.radiusOn===false,dist=haversineDist(lat,lng,hl,hg);
+var acc=Math.max(0,Number(pos.coords.accuracy)||0),rough=acc>100;
+var within=off||dist+acc<=rad,definitelyOutside=!off&&dist-acc>rad;
+var unsure=!off&&!within&&!definitelyOutside;
 b.innerHTML='<div class="live-grid">'
-+'<div class="live-card"><small>Distance from hospital</small><b>'+(rough?'--':Math.round(dist)+' m')+'</b></div>'
++'<div class="live-card"><small>Distance from hospital</small><b>'+(Math.round(dist)+' m')+'</b></div>'
 +'<div class="live-card"><small>Allowed radius</small><b>'+(off?'Off':rad+' m')+'</b></div>'
-+'<div class="live-card '+(unsure?'':(within?'in':'out'))+'"><small>Status</small><b>'+(rough?'Precise location needed':unsure?'Checking GPS&hellip;':(within?'Within radius':'Outside radius'))+'</b></div></div>'
++'<div class="live-card '+(unsure?'':(within?'in':'out'))+'"><small>Status</small><b>'+(rough?'Low GPS accuracy':unsure?'Boundary uncertain':(within?'Within radius':'Outside radius'))+'</b></div></div>'
 +'<div class="live-note"><button type="button" class="secondary" onclick="empLiveRefresh()">Refresh location</button></div>'
-+'<div class="live-note">Live &middot; accuracy &plusmn;'+Math.round(pos.coords.accuracy)+' m &middot; updated '+fmtTime()+(rough?' &middot; On your phone: Settings &gt; Apps &gt; Chrome &gt; Permissions &gt; Location &gt; turn ON Use precise location. Also turn on GPS, then tap Refresh location.':unsure?' &middot; You are close to the boundary. Move near a window or outdoors.':(within?'':' &middot; Your attendance will need admin approval.'))+'</div>';
++'<div class="live-note">Live &middot; accuracy &plusmn;'+Math.round(pos.coords.accuracy)+' m &middot; updated '+fmtTime()+(rough?' &middot; Enable Precise location and GPS, then refresh.':unsure?' &middot; GPS uncertainty overlaps the radius boundary; wait for a better fix.':(within?'':' &middot; Your attendance will need admin approval.'))+'</div>';
 att(b.innerHTML);
 var map=empHospitalMapInstance;if(!map||!map.getContainer().offsetParent)return;
 var col=unsure?'#d98b16':(within?'#168653':'#c93636');
