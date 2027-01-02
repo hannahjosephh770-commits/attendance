@@ -1888,6 +1888,8 @@ setBusy(buttonId,true,'Getting location...');
 try{
 const photo=await resizePhoto(file);
 const position=await getCurrentLocation();
+const hosp=employeeData&&employeeData.hospitalLocation;
+if(!(hosp&&hosp.radiusOn===false)&&position.coords.accuracy>100)throw new Error('Your location is only accurate to '+Math.round(position.coords.accuracy)+' m, so attendance was not sent. On your phone: Settings > Apps > Chrome > Permissions > Location > turn ON Use precise location. Also turn on GPS, then tap Refresh location.');
 document.getElementById('locationStatus').textContent='Location captured successfully.';
 const payload={photo,photoHash:await photoHash_(photo),latitude:position.coords.latitude,longitude:position.coords.longitude};
 payload.capturedAt=Date.now();var res;try{if(!navigator.onLine)throw netErr_();res=await api(type==='IN'?'checkin':'checkout',payload);}catch(err){if(err&&err.net&&OFFLINE_ON){await oqSave_(type,payload);fileInput.value='';document.getElementById('photoPreview').classList.add('hidden');showToast((type==='IN'?'Check-in':'Check-out')+' saved on this phone at '+oqTime_(payload.capturedAt)+'. It will be sent when the network returns.','ok');oqRender_();return;}if(err&&err.net)throw new Error('No internet connection. Please connect and try again.');throw err;}
@@ -3162,11 +3164,11 @@ var hl=parseFloat(loc.latitude),hg=parseFloat(loc.longitude),rad=parseFloat(loc.
 var off=loc.radiusOn===false,dist=haversineDist(lat,lng,hl,hg),within=off||dist<=rad;
 var acc=pos.coords.accuracy,rough=acc>100,unsure=rough||(!off&&acc>30&&Math.abs(dist-rad)<=acc);
 b.innerHTML='<div class="live-grid">'
-+'<div class="live-card"><small>Distance from hospital</small><b>'+Math.round(dist)+' m</b></div>'
++'<div class="live-card"><small>Distance from hospital</small><b>'+(rough?'--':Math.round(dist)+' m')+'</b></div>'
 +'<div class="live-card"><small>Allowed radius</small><b>'+(off?'Off':rad+' m')+'</b></div>'
-+'<div class="live-card '+(unsure?'':(within?'in':'out'))+'"><small>Status</small><b>'+(unsure?'Checking GPS&hellip;':(within?'Within radius':'Outside radius'))+'</b></div></div>'
++'<div class="live-card '+(unsure?'':(within?'in':'out'))+'"><small>Status</small><b>'+(rough?'Precise location needed':unsure?'Checking GPS&hellip;':(within?'Within radius':'Outside radius'))+'</b></div></div>'
 +'<div class="live-note"><button type="button" class="secondary" onclick="empLiveRefresh()">Refresh location</button></div>'
-+'<div class="live-note">Live &middot; accuracy &plusmn;'+Math.round(pos.coords.accuracy)+' m &middot; updated '+fmtTime()+(unsure?' &middot; GPS is not accurate enough yet. Turn on precise location and move near a window or outdoors.':(within?'':' &middot; Your attendance will need admin approval.'))+'</div>';
++'<div class="live-note">Live &middot; accuracy &plusmn;'+Math.round(pos.coords.accuracy)+' m &middot; updated '+fmtTime()+(rough?' &middot; On your phone: Settings &gt; Apps &gt; Chrome &gt; Permissions &gt; Location &gt; turn ON Use precise location. Also turn on GPS, then tap Refresh location.':unsure?' &middot; You are close to the boundary. Move near a window or outdoors.':(within?'':' &middot; Your attendance will need admin approval.'))+'</div>';
 att(b.innerHTML);
 var map=empHospitalMapInstance;if(!map||!map.getContainer().offsetParent)return;
 var col=unsure?'#d98b16':(within?'#168653':'#c93636');
